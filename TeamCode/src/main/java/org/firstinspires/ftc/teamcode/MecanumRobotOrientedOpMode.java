@@ -15,6 +15,7 @@ import java.util.List;
 
 
 //todo make a timer work in auto as an if statement so if auto time is ending go park
+//todo check tag distance from crosshair to determine which tag sequence to target so the wrong cell isn't targeted 
 @TeleOp
 public class MecanumRobotOrientedOpMode extends OpMode {
 
@@ -137,7 +138,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
             cameraServoPos = Math.max(0.0, cameraServoPos - SERVO_STEP);
         }
 
-        // light: red while the cell is up, green while it is down, off when we
+        // light: green while the cell is up, red while it is down, off when we
         // cannot tell
         updateCellState();
         drive.setTestLightPos(lightPosFor(cellState));
@@ -245,13 +246,13 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         UNKNOWN
     }
 
-    // red = cell up, green = cell down, off = we do not know
+    // green = cell up, red = cell down, off = we do not know
     private static double lightPosFor(HiveCellState state) {
         switch (state) {
             case UP:
-                return LIGHT_RED_POS;
-            case DOWN:
                 return LIGHT_GREEN_POS;
+            case DOWN:
+                return LIGHT_RED_POS;
             default:
                 return LIGHT_OFF_POS;
         }
