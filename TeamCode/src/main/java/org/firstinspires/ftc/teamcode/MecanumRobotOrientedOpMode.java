@@ -15,7 +15,6 @@ import java.util.List;
 
 
 //todo make a timer work in auto as an if statement so if auto time is ending go park
-//todo check tag distance from crosshair to determine which tag sequence to target so the wrong cell isn't targeted 
 @TeleOp
 public class MecanumRobotOrientedOpMode extends OpMode {
 
@@ -74,7 +73,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
             42, 43, 44, 45,
     };
 
-    // roll of the biggest hive tag in view. this is what says whether the cell is up.
+    // roll of the hive tag closest to the crosshair, used to tell whether its cell is up
     private double hiveRoll = Double.NaN;
     // tag the roll came from, -1 if the last frame had none
     private int hiveTagId = -1;
@@ -217,24 +216,29 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         }
     }
 
-    // biggest hive tag in view; its roll drives the cell state
+    // use both crosshair offsets to choose the hive tag whose roll drives the cell state
     private void updateHiveRoll() {
-        LLResultTypes.FiducialResult best = null;
+        LLResultTypes.FiducialResult closestTag = null;
+        double closestDistanceSquared = Double.POSITIVE_INFINITY;
         for (LLResultTypes.FiducialResult tag : tagFiducials) {
             if (!isHiveTag(tag.getFiducialId())) {
                 continue;
             }
-            if (best == null || tag.getTargetArea() > best.getTargetArea()) {
-                best = tag;
+            double tx = tag.getTargetXDegrees();
+            double ty = tag.getTargetYDegrees();
+            double distanceSquared = tx * tx + ty * ty;
+            if (distanceSquared < closestDistanceSquared) {
+                closestTag = tag;
+                closestDistanceSquared = distanceSquared;
             }
         }
 
-        if (best == null) {
+        if (closestTag == null) {
             return;
         }
 
-        hiveTagId = best.getFiducialId();
-        hiveRoll = best.getTargetPoseCameraSpace()
+        hiveTagId = closestTag.getFiducialId();
+        hiveRoll = closestTag.getTargetPoseCameraSpace()
                 .getOrientation()
                 .getRoll(AngleUnit.DEGREES);
     }
