@@ -8,6 +8,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /*
  * Autonomous OpMode that reads the GoBilda Pinpoint odometry and prints
@@ -20,13 +21,23 @@ public class PinpointOdometryAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, Constants.localizerConfig.name.get());
 
         // Configure to match the tuned robot setup (see Constants.localizerConfig)
-        pinpoint.setOffsets(-0.737, 4.339, DistanceUnit.INCH);
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                                     GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        pinpoint.setOffsets(
+                Constants.localizerConfig.xPodOffset.get(),
+                Constants.localizerConfig.yPodOffset.get(),
+                Constants.localizerConfig.offsetUnits.get());
+        if (Constants.localizerConfig.ticksPerUnit.get().isPresent()) {
+            pinpoint.setEncoderResolution(
+                    Constants.localizerConfig.ticksPerUnit.get().getAsDouble(),
+                    Constants.localizerConfig.encoderResolutionUnit.get());
+        } else {
+            pinpoint.setEncoderResolution(Constants.localizerConfig.podType.get());
+        }
+        pinpoint.setEncoderDirections(
+                Constants.localizerConfig.xPodDirection.get(),
+                Constants.localizerConfig.yPodDirection.get());
 
         // Recalibrate IMU and zero the position before the run
         pinpoint.resetPosAndIMU();
