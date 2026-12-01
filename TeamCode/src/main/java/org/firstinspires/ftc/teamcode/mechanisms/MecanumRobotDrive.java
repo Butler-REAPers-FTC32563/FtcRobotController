@@ -27,9 +27,9 @@ public class MecanumRobotDrive {
     private double ticksPerRevBL;
     private double ticksPerRevBR;
 
-    // Most opmodes should not have to remember to set this. 312 is the free
-    // speed of the drive motors; an opmode can still override it.
-    private static final double DEFAULT_MAX_RPM = 312;
+    // Default to half the drive motors' 312 RPM free speed;
+    // an opmode can still override it.
+    private static final double DEFAULT_MAX_RPM = 156;
     private double maxRPM = DEFAULT_MAX_RPM;
 
     // grab all the hardware

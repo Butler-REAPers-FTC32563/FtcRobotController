@@ -24,8 +24,8 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     // tuning numbers go here
 
-    // motor free speed in rpm
-    private static final double MAX_RPM = 312;
+    // half the motor free speed in rpm
+    private static final double MAX_RPM = 156;
 
     // intake servo direction, right gets set opposite left
     private static final DcMotorSimple.Direction INTAKE_SERVO_DIRECTION = DcMotorSimple.Direction.REVERSE;
