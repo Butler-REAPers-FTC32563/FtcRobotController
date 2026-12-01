@@ -27,9 +27,9 @@ public class MecanumRobotDrive {
     private double ticksPerRevBL;
     private double ticksPerRevBR;
 
-    // Default to half the drive motors' 312 RPM free speed;
-    // an opmode can still override it.
-    private static final double DEFAULT_MAX_RPM = 156;
+    // Most opmodes should not have to remember to set this. 312 is the free
+    // speed of the drive motors; an opmode can still override it.
+    private static final double DEFAULT_MAX_RPM = 312;
     private double maxRPM = DEFAULT_MAX_RPM;
 
     // grab all the hardware
@@ -105,11 +105,11 @@ public class MecanumRobotDrive {
         double frontRightVelocity = (frontRightTargetRPM * ticksPerRevFR) / 60.0;
         double backRightVelocity = (backRightTargetRPM * ticksPerRevBR) / 60.0;
 
-        // drive motors
-        frontLeftMotor.setVelocity(frontLeftVelocity);
-        backLeftMotor.setVelocity(backLeftVelocity);
-        frontRightMotor.setVelocity(frontRightVelocity);
-        backRightMotor.setVelocity(backRightVelocity);
+        // drive motors at half the calculated wheel speeds
+        frontLeftMotor.setVelocity(frontLeftVelocity / 2.0);
+        backLeftMotor.setVelocity(backLeftVelocity / 2.0);
+        frontRightMotor.setVelocity(frontRightVelocity / 2.0);
+        backRightMotor.setVelocity(backRightVelocity / 2.0);
     }
 
     // intake is its own mechanism now, so it can run without driving
