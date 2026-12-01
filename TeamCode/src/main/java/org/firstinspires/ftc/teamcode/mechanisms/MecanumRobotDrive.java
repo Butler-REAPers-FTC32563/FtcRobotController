@@ -88,6 +88,9 @@ public class MecanumRobotDrive {
         maxPower = Math.max(maxPower, Math.abs(frontRightPower));
         maxPower = Math.max(maxPower, Math.abs(backRightPower));
 
+        // Double the divisor to halve all normalized wheel speeds.
+        maxPower *= 2.0;
+
         frontLeftPower = frontLeftPower / maxPower;
         backLeftPower = backLeftPower / maxPower;
         frontRightPower = frontRightPower / maxPower;
@@ -105,11 +108,11 @@ public class MecanumRobotDrive {
         double frontRightVelocity = (frontRightTargetRPM * ticksPerRevFR) / 60.0;
         double backRightVelocity = (backRightTargetRPM * ticksPerRevBR) / 60.0;
 
-        // drive motors at half the calculated wheel speeds
-        frontLeftMotor.setVelocity(frontLeftVelocity / 2.0);
-        backLeftMotor.setVelocity(backLeftVelocity / 2.0);
-        frontRightMotor.setVelocity(frontRightVelocity / 2.0);
-        backRightMotor.setVelocity(backRightVelocity / 2.0);
+        // drive motors
+        frontLeftMotor.setVelocity(frontLeftVelocity);
+        backLeftMotor.setVelocity(backLeftVelocity);
+        frontRightMotor.setVelocity(frontRightVelocity);
+        backRightMotor.setVelocity(backRightVelocity);
     }
 
     // intake is its own mechanism now, so it can run without driving
