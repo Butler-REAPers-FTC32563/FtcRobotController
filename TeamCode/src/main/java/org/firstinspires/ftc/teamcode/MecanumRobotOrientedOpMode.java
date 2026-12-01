@@ -18,7 +18,6 @@ import java.util.List;
 
 
 //todo make a timer work in auto as an if statement so if auto time is ending go park
-//todo check tag distance from crosshair to determine which tag sequence to target so the wrong cell isn't targeted 
 @TeleOp
 public class MecanumRobotOrientedOpMode extends OpMode {
 
@@ -35,6 +34,9 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     private static final int APRILTAG_PIPELINE = 2;
     private static final long MAX_TAG_RESULT_AGE_MS = 250;
+
+    // BIOBUZZ manual Figure 9-15: left-to-right tag offsets from the row center
+    private static final double[] TAG_OFFSETS_INCHES = {-6.5, -2.75, 2.75, 6.5};
 
     // field-measured: up reads <= 20 deg, down reads > 55 deg; split the difference
     private static final double CELL_UP_CUTOFF_DEGREES = 37.5;
@@ -71,16 +73,22 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // Tags from the accepted result, reused by telemetry
     private List<LLResultTypes.FiducialResult> tagFiducials = Collections.emptyList();
 
-    // hive tags, 4 per cell: 30-33 red scoring, 34-37 red audience,
-    // 38-41 blue audience, 42-45 blue scoring
-    private static final int[] HIVE_TAG_IDS = {
-            30, 31, 32, 33,
-            34, 35, 36, 37,
-            38, 39, 40, 41,
-            42, 43, 44, 45,
-    };
+    // BIOBUZZ manual Figure 9-17: tag order in the top-down field view
+    private enum HiveCell {
+        RED_SCORING(33, 32, 31, 30),
+        BLUE_SCORING(45, 44, 43, 42),
+        RED_AUDIENCE(34, 35, 36, 37),
+        BLUE_AUDIENCE(38, 39, 40, 41);
 
-    // roll of the hive tag closest to the crosshair, used to tell whether its cell is up
+        private final int[] tagIds;
+
+        HiveCell(int... tagIds) {
+            this.tagIds = tagIds;
+        }
+    }
+
+    private HiveCell targetHiveCell;
+    // roll of a tag on the selected cell, used to tell whether the cell is up
     private double hiveRoll = Double.NaN;
     // tag the roll came from, -1 if the last frame had none
     private int hiveTagId = -1;
@@ -197,8 +205,9 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         telemetry.update();
     }
 
-    // reads this frame's tags and updates the hive roll
+    // reads this frame's tags and updates the selected hive cell
     private void updateAprilTagState() {
+        targetHiveCell = null;
         hiveTagId = -1;
         hiveRoll = Double.NaN;
         tagFiducials = Collections.emptyList();
@@ -226,7 +235,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         if (tagFiducials.isEmpty()) {
             telemetry.addData("Limelight", "no tags in view");
         }
-        updateHiveRoll();
+        updateHiveTarget();
     }
 
     // prints the tags this frame read
@@ -241,6 +250,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
                     tag.getTargetXDegrees(), tag.getTargetYDegrees());
         }
 
+        telemetry.addData("HiveTarget", targetHiveCell == null ? "none" : targetHiveCell);
         if (Double.isNaN(hiveRoll)) {
             telemetry.addData("HiveRoll", "no hive tag in view");
         } else {
@@ -248,31 +258,72 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         }
     }
 
-    // use both crosshair offsets to choose the hive tag whose roll drives the cell state
-    private void updateHiveRoll() {
-        LLResultTypes.FiducialResult closestTag = null;
+    // Select the cell with the estimated tag-row center nearest the crosshair.
+    private void updateHiveTarget() {
+        LLResultTypes.FiducialResult rollTag = null;
         double closestDistanceSquared = Double.POSITIVE_INFINITY;
-        for (LLResultTypes.FiducialResult tag : tagFiducials) {
-            if (!isHiveTag(tag.getFiducialId())) {
+        for (HiveCell cell : HiveCell.values()) {
+            LLResultTypes.FiducialResult firstTag = null;
+            LLResultTypes.FiducialResult lastTag = null;
+            LLResultTypes.FiducialResult largestTag = null;
+            int firstIndex = -1;
+            int lastIndex = -1;
+            for (int index = 0; index < cell.tagIds.length; index++) {
+                LLResultTypes.FiducialResult tag = findTagWithOffsets(cell.tagIds[index]);
+                if (tag == null) {
+                    continue;
+                }
+                if (firstTag == null) {
+                    firstTag = tag;
+                    firstIndex = index;
+                }
+                lastTag = tag;
+                lastIndex = index;
+                if (largestTag == null || tag.getTargetArea() > largestTag.getTargetArea()) {
+                    largestTag = tag;
+                }
+            }
+            if (firstTag == null) {
                 continue;
             }
-            double tx = tag.getTargetXDegrees();
-            double ty = tag.getTargetYDegrees();
-            double distanceSquared = tx * tx + ty * ty;
+
+            // Estimate the center from the widest visible span. With only one
+            // tag, use its position as the estimate for that cell.
+            double firstOffset = TAG_OFFSETS_INCHES[firstIndex];
+            double lastOffset = TAG_OFFSETS_INCHES[lastIndex];
+            double centerFraction = firstIndex == lastIndex ? 0
+                    : -firstOffset / (lastOffset - firstOffset);
+            double centerX = firstTag.getTargetXDegrees()
+                    + centerFraction * (lastTag.getTargetXDegrees() - firstTag.getTargetXDegrees());
+            double centerY = firstTag.getTargetYDegrees()
+                    + centerFraction * (lastTag.getTargetYDegrees() - firstTag.getTargetYDegrees());
+            double distanceSquared = centerX * centerX + centerY * centerY;
             if (distanceSquared < closestDistanceSquared) {
-                closestTag = tag;
                 closestDistanceSquared = distanceSquared;
+                targetHiveCell = cell;
+                rollTag = largestTag;
             }
         }
 
-        if (closestTag == null) {
+        if (rollTag == null) {
             return;
         }
 
-        hiveTagId = closestTag.getFiducialId();
-        hiveRoll = closestTag.getTargetPoseCameraSpace()
+        hiveTagId = rollTag.getFiducialId();
+        hiveRoll = rollTag.getTargetPoseCameraSpace()
                 .getOrientation()
                 .getRoll(AngleUnit.DEGREES);
+    }
+
+    private LLResultTypes.FiducialResult findTagWithOffsets(int tagId) {
+        for (LLResultTypes.FiducialResult tag : tagFiducials) {
+            if (tag.getFiducialId() == tagId
+                    && Double.isFinite(tag.getTargetXDegrees())
+                    && Double.isFinite(tag.getTargetYDegrees())) {
+                return tag;
+            }
+        }
+        return null;
     }
 
     // up, down, or unknown while there is no hive tag to look at
@@ -301,15 +352,6 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         }
         double roll = Math.abs(AngleUnit.normalizeDegrees(hiveRoll - HIVE_ROLL_WHEN_UP));
         cellState = roll < CELL_UP_CUTOFF_DEGREES ? HiveCellState.UP : HiveCellState.DOWN;
-    }
-
-    private boolean isHiveTag(int fiducialId) {
-        for (int id : HIVE_TAG_IDS) {
-            if (id == fiducialId) {
-                return true;
-            }
-        }
-        return false;
     }
 
 }
