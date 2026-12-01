@@ -21,24 +21,24 @@ public class FarHiveToClose extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(61.75, 130.75, -90);
-    private final Pose point1 = poseFactory.of(61.75, 118.75, -90);
-    private final Pose path1 = poseFactory.of(22.75, 97.75, -90);
-    private final Pose point3 = poseFactory.of(22.75, 46.75, 180);
-    private final Pose point4 = poseFactory.of(10.75, 46.75, 180);
-    private final Pose point5 = poseFactory.of(22.75, 46.75, 180);
-    private final Pose point6 = poseFactory.of(58.75, 7.75, 90);
-
+    private final Pose start = poseFactory.of(58.75, 134.75, 90);
+    private final Pose path1 = poseFactory.of(58.75, 124.75, -90);
+    private final Pose point2Start = poseFactory.of(58.75, 124.75, -90);
+    private final Pose point2 = poseFactory.of(22.75, 46.75, 180);
+    private final Pose point2Control1 = poseFactory.of(13.75, 118.75, 0);
+    private final Pose point3 = poseFactory.of(12.75, 46.75, 180);
+    private final Pose point4Start = poseFactory.of(12.75, 46.75, 180);
+    private final Pose point4 = poseFactory.of(58.75, 7.25, 90);
+    private final Pose point4Control1 = poseFactory.of(55.7465, 50.5173, 0);
+    private final Pose point4Control2 = poseFactory.of(4.75, 19.75, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
-                follow(follower, path1_2()),
+                follow(follower, path2()),
                 follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5()),
-                follow(follower, path6())
+                follow(follower, path4())
         );
     }
 
@@ -70,26 +70,18 @@ public class FarHiveToClose extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, point1).constant(point1);
+        return Paths.line(start, path1).constant(path1);
     }
 
-    public Path path1_2() {
-        return Paths.line(point1, path1).constant(path1);
+    public Path path2() {
+        return Paths.curve(point2Start, point2Control1, point2).linear(point2Start, point2);
     }
 
     public Path path3() {
-        return Paths.line(path1, point3).constant(point3);
+        return Paths.line(point2, point3).constant(point3);
     }
 
     public Path path4() {
-        return Paths.line(point3, point4).constant(point4);
-    }
-
-    public Path path5() {
-        return Paths.line(point4, point5).constant(point5);
-    }
-
-    public Path path6() {
-        return Paths.line(point5, point6).constant(point6);
+        return Paths.curve(point4Start, point4Control1, point4Control2, point4).linear(point4Start, point4);
     }
 }
