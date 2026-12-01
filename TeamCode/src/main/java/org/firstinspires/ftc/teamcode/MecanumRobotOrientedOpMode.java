@@ -65,7 +65,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // intake on/off, toggled with A
     boolean intakeOn;
 
-    // Unknown until a complete cell sequence is in view.
+    // A cell needs at least three of its four tags in printed order.
     private HiveCellState cellState = HiveCellState.UNKNOWN;
 
     // Left to right on the BIOBUZZ AprilTag production stickers.
@@ -239,7 +239,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     private void addAprilTagTelemetry() {
         if (targetHiveCell == null) {
-            telemetry.addData("HiveTarget", "none (no complete cell sequence)");
+            telemetry.addData("HiveTarget", "none (need 3 of 4 tags in order)");
             return;
         }
         telemetry.addData("HiveTarget", targetHiveCell.label);
@@ -263,14 +263,17 @@ public class MecanumRobotOrientedOpMode extends OpMode {
                 continue;
             }
 
-            double sumX = 0;
-            double sumY = 0;
-            for (FiducialResult tag : sequence) {
-                sumX += tag.getTargetXDegrees();
-                sumY += tag.getTargetYDegrees();
+            // With three or four tags, either the outer or inner pair still
+            // straddles the sticker center at equal distances.
+            FiducialResult left = sequence.get(0);
+            FiducialResult right = sequence.get(sequence.size() - 1);
+            if (left.getFiducialId() != cell.tagIds[0]) {
+                right = sequence.get(1);
+            } else if (right.getFiducialId() != cell.tagIds[3]) {
+                left = sequence.get(1);
             }
-            double centerX = sumX / sequence.size();
-            double centerY = sumY / sequence.size();
+            double centerX = (left.getTargetXDegrees() + right.getTargetXDegrees()) / 2;
+            double centerY = (left.getTargetYDegrees() + right.getTargetYDegrees()) / 2;
             double distanceSquared = centerX * centerX + centerY * centerY;
             if (distanceSquared < closestDistanceSquared) {
                 closestDistanceSquared = distanceSquared;
@@ -298,13 +301,16 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         double previousX = Double.NEGATIVE_INFINITY;
         for (int tagId : cell.tagIds) {
             FiducialResult tag = findTagWithOffsets(tagId, detections);
-            if (tag == null || tag.getTargetXDegrees() <= previousX) {
+            if (tag == null) {
+                continue;
+            }
+            if (tag.getTargetXDegrees() <= previousX) {
                 return Collections.emptyList();
             }
             sequence.add(tag);
             previousX = tag.getTargetXDegrees();
         }
-        return sequence;
+        return sequence.size() >= 3 ? sequence : Collections.emptyList();
     }
 
     private static FiducialResult findTagWithOffsets(int tagId, List<FiducialResult> detections) {
