@@ -23,16 +23,23 @@ public class Auto3 extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(31.75, 7.25, 90);
-    private final Pose point1 = poseFactory.of(31.75, 70.75, 90);
-    private final Pose point2 = poseFactory.of(31.75, 7.25, -90);
-
+    private final Pose start = poseFactory.of(61.75, 134.75, 90);
+    private final Pose path1 = poseFactory.of(61.75, 127.75, -90);
+    private final Pose point2 = poseFactory.of(16.75, 85.75, -90);
+    private final Pose point3Start = poseFactory.of(16.75, 85.75, -90);
+    private final Pose point3 = poseFactory.of(16.75, 46.75, -180);
+    private final Pose point4 = poseFactory.of(10.75, 46.75, -180);
+    private final Pose point5Start = poseFactory.of(10.75, 46.75, -180);
+    private final Pose point5 = poseFactory.of(58.75, 7.25, 90);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
-                follow(follower, path2())
+                follow(follower, path2()),
+                follow(follower, path3()),
+                follow(follower, path4()),
+                follow(follower, path5())
         );
     }
 
@@ -64,10 +71,22 @@ public class Auto3 extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, point1).constant(point1);
+        return Paths.line(start, path1).constant(path1);
     }
 
     public Path path2() {
-        return Paths.line(point1, point2).constant(point2);
+        return Paths.line(path1, point2).constant(point2);
+    }
+
+    public Path path3() {
+        return Paths.line(point3Start, point3).linear(point3Start, point3);
+    }
+
+    public Path path4() {
+        return Paths.line(point3, point4).constant(point4);
+    }
+
+    public Path path5() {
+        return Paths.line(point5Start, point5).linear(point5Start, point5);
     }
 }
