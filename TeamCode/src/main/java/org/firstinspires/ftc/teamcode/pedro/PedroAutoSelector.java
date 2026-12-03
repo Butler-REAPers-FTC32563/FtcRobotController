@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 @Autonomous(name = "Pedro Auto Selector", group = "Autonomous")
 public class PedroAutoSelector extends PedroAuto {
     private static final Routine[] ROUTINES = {
-            CloseHiveToFarHive.ROUTINE,
             CloseHiveToGarden.ROUTINE,
+            CloseHiveToFarHive.ROUTINE,
             FarHiveToClose.ROUTINE
     };
 

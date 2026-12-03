@@ -23,7 +23,7 @@ public class CloseHiveToGarden extends PedroAuto {
     private static final Pose point1 = poseFactory.of(58.75, 10.75, 90);
     private static final Pose point2 = poseFactory.of(10.75, 6.75, 180);
     private static final Pose point3Start = poseFactory.of(10.75, 6.75, 180);
-    private static final Pose point3 = poseFactory.of(58.75, 7.15, 90);
+    private static final Pose point3 = CloseHiveToFarHive.ROUTINE.startPose;
     private static final Pose point3Control1 = poseFactory.of(34.75, 67.75, 0);
     private static final Pose point3Control2 = poseFactory.of(25.75, 22.75, 0);
 
