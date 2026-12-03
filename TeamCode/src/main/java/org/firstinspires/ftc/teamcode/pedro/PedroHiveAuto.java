@@ -73,7 +73,7 @@ public class PedroHiveAuto extends LinearOpMode {
     private Command buildAuto(Follower follower) {
         Pose closeHive = CloseHiveToFarHive.ROUTINE.startPose;
         Pose farHiveArrival = CloseHiveToFarHive.END_POSE;
-        // FarHiveToClose.path1 uses the arriving heading for its first segment.
+        // Keep the arrival heading on the connector, then let the next route set its heading.
         Pose farHiveDeparture = FarHiveToClose.ROUTINE.startPose.withHeading(farHiveArrival.heading());
         Pose parkStart = ParkLeaveSimple.ROUTINE.startPose;
 
