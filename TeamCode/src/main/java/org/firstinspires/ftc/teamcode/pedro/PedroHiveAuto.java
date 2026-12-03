@@ -60,6 +60,7 @@ public class PedroHiveAuto extends LinearOpMode {
             while (opModeIsActive()) {
                 follower.update();
                 Scheduler.execute();
+                PedroAuto.addPathTelemetry(telemetry, follower);
                 telemetry.update();
             }
         } finally {
