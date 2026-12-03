@@ -17,7 +17,7 @@ public class FarHiveToClose extends PedroAuto {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private static final Pose start = poseFactory.of(58.75, 134.75, 90);
+    private static final Pose start = poseFactory.of(61.75, 134.25, 90);
     private static final Pose path1 = poseFactory.of(58.75, 124.75, -90);
     private static final Pose point2Start = poseFactory.of(58.75, 124.75, -90);
     private static final Pose point2 = poseFactory.of(22.75, 46.75, 180);
