@@ -37,7 +37,7 @@ public class PedroHiveAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         hiveDetector = new HiveDetector(hardwareMap, telemetry);
-        hardwareMap.get(Servo.class, "camera_servo").setPosition(0.5);
+        hardwareMap.get(Servo.class, "camera_servo").setPosition(0.66);
         hiveLight = hardwareMap.get(ServoImplEx.class, "test_light");
         hiveLight.setPwmRange(new PwmControl.PwmRange(500, 2500));
         hiveLight.setPosition(LIGHT_OFF);
