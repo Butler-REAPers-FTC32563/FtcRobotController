@@ -27,7 +27,7 @@ public class PedroHiveAuto extends LinearOpMode {
     private static final double SHOT_PAUSE_MS = 5000;
     // goBILDA indicator positions using the configured 500–2500 µs range.
     private static final double LIGHT_OFF = 0.0;
-    private static final double LIGHT_ORANGE = 0.350;
+    private static final double LIGHT_ORANGE = 0.4;
     private static final double LIGHT_PURPLE = 0.680;
 
     private HiveDetector hiveDetector;
