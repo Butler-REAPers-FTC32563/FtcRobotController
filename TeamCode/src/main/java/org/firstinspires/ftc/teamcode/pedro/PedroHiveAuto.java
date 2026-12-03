@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
 @Autonomous(name = "Pedro Hive Auto", group = "Autonomous")
 public class PedroHiveAuto extends LinearOpMode {
     private static final double HIVE_CHECK_TIMEOUT_MS = 750;
-    private static final double SHOT_PAUSE_MS = 5000;
+    private static final double SHOT_PAUSE_MS = 2000;
     // goBILDA indicator positions using the configured 500–2500 µs range.
     private static final double LIGHT_OFF = 0.0;
     private static final double LIGHT_ORANGE = 0.4;
@@ -81,8 +81,7 @@ public class PedroHiveAuto extends LinearOpMode {
                 checkHiveAndSignal(follower, "Starting close hive"),
                 CloseHiveToGarden.ROUTINE.buildCommand.apply(follower),
                 checkHiveAndSignal(follower, "Close hive after garden"),
-                CloseHiveToFarHive.ROUTINE.buildCommand.apply(follower),
-                checkHiveAndSignal(follower, "Far hive"),
+                CloseHiveToFarHive.autoRoutine(follower, checkHiveAndSignal(follower, "Far hive")),
                 follow(follower, line(farHiveArrival, farHiveDeparture).constant(farHiveArrival)),
                 FarHiveToClose.ROUTINE.buildCommand.apply(follower),
                 checkHiveAndSignal(follower, "Final close hive"),

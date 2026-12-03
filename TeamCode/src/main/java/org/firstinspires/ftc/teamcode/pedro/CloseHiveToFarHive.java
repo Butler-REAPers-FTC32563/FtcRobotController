@@ -30,11 +30,16 @@ public class CloseHiveToFarHive extends PedroAuto {
     private final Pose point8 = poseFactory.of(61.75, 134.75, -90);
 
     // Autonomous routine
-    public Command autoRoutine() {
+    private static Command autoRoutine(Follower follower) {
+        return autoRoutine(follower, Command.NOOP);
+    }
+
+    static Command autoRoutine(Follower follower, Command afterPath3) {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
                 follow(follower, path3()),
+                afterPath3,
                 follow(follower, path4()),
                 follow(follower, path5()),
                 follow(follower, path6()),
