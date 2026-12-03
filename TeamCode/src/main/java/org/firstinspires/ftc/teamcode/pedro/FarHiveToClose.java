@@ -36,8 +36,12 @@ public class FarHiveToClose extends PedroAuto {
     }
 
     private static Command autoRoutine(Follower follower) {
+        return autoRoutine(follower, start);
+    }
+
+    static Command autoRoutine(Follower follower, Pose startPose) {
         return sequential(
-                follow(follower, path1()),
+                follow(follower, path1(startPose)),
                 follow(follower, path2()),
                 follow(follower, path3()),
                 follow(follower, path4())
@@ -45,7 +49,11 @@ public class FarHiveToClose extends PedroAuto {
     }
 
     public static Path path1() {
-        return Paths.line(start, path1).constant(path1);
+        return path1(start);
+    }
+
+    private static Path path1(Pose startPose) {
+        return Paths.line(startPose, path1).constant(path1);
     }
 
     public static Path path2() {

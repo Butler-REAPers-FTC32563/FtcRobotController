@@ -72,9 +72,6 @@ public class PedroHiveAuto extends LinearOpMode {
 
     private Command buildAuto(Follower follower) {
         Pose closeHive = CloseHiveToFarHive.ROUTINE.startPose;
-        Pose farHiveArrival = CloseHiveToFarHive.END_POSE;
-        // Keep the arrival heading on the connector, then let the next route set its heading.
-        Pose farHiveDeparture = FarHiveToClose.ROUTINE.startPose.withHeading(farHiveArrival.heading());
         Pose parkStart = ParkLeaveSimple.ROUTINE.startPose;
 
         return sequential(
@@ -82,8 +79,7 @@ public class PedroHiveAuto extends LinearOpMode {
                 CloseHiveToGarden.ROUTINE.buildCommand.apply(follower),
                 checkHiveAndSignal(follower, "Close hive after garden"),
                 CloseHiveToFarHive.autoRoutine(follower, checkHiveAndSignal(follower, "Far hive")),
-                follow(follower, line(farHiveArrival, farHiveDeparture).constant(farHiveArrival)),
-                FarHiveToClose.ROUTINE.buildCommand.apply(follower),
+                FarHiveToClose.autoRoutine(follower, CloseHiveToFarHive.END_POSE),
                 checkHiveAndSignal(follower, "Final close hive"),
                 follow(follower, line(closeHive, parkStart).linear(closeHive, parkStart)),
                 follow(follower, ParkLeaveSimple.path1())
