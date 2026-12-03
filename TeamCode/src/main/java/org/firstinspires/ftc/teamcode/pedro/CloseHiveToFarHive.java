@@ -32,10 +32,15 @@ public class CloseHiveToFarHive extends PedroAuto {
     }
 
     private static Command autoRoutine(Follower follower) {
+        return autoRoutine(follower, Command.NOOP);
+    }
+
+    static Command autoRoutine(Follower follower, Command afterPath3) {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
                 follow(follower, path3()),
+                afterPath3,
                 follow(follower, path4()),
                 follow(follower, path5()),
                 follow(follower, path6())
