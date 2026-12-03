@@ -8,6 +8,8 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
 import java.util.function.Function;
 
 abstract class PedroAuto extends LinearOpMode {
@@ -50,16 +52,20 @@ abstract class PedroAuto extends LinearOpMode {
             Scheduler.execute();
 
             telemetry.addData("Routine", routine.name);
-            telemetry.addData("x", follower.pose().x());
-            telemetry.addData("y", follower.pose().y());
-            telemetry.addData("heading", follower.pose().heading());
-
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
-            }
-
+            addPathTelemetry(telemetry, follower);
             telemetry.update();
+        }
+    }
+
+    static void addPathTelemetry(Telemetry telemetry, Follower follower) {
+        Pose pose = follower.pose();
+        telemetry.addData("x", pose.x());
+        telemetry.addData("y", pose.y());
+        telemetry.addData("heading", pose.heading());
+
+        if (follower.currentPath() != null) {
+            telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+            telemetry.addData("Path number", follower.pathIndex());
         }
     }
 }
