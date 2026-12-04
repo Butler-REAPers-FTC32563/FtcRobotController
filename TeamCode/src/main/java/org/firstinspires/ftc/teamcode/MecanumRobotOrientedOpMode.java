@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -22,9 +22,6 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     private static final double MAX_RPM = 312;
 
     private static final double SLOW_TURN_INPUT = 0.10;
-
-    // intake servo direction, right gets set opposite left
-    private static final DcMotorSimple.Direction INTAKE_SERVO_DIRECTION = DcMotorSimple.Direction.REVERSE;
 
     // camera servo change per dpad press
     private static final double SERVO_STEP = 0.04;
@@ -74,7 +71,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
                 Constants.localizerConfig.yPodDirection.get());
 
         drive.setMaxRPM(MAX_RPM);
-        drive.setIntakeServoDirection(INTAKE_SERVO_DIRECTION);
+        drive.setIntakeServoDirection(Intake.LEFT_SERVO_DIRECTION);
         drive.setCameraServoPos(cameraServoPos);
     }
 
