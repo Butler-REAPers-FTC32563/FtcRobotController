@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
 public class PedroHiveAuto extends LinearOpMode {
     private static final double HIVE_CHECK_TIMEOUT_MS = 750;
     private static final double SHOT_PAUSE_MS = 2000;
-    // goBILDA indicator positions using the configured 500–2500 µs range.
+    // goBILDA indicator positions
     private static final double LIGHT_OFF = 0.0;
     private static final double LIGHT_ORANGE = 0.4;
     private static final double LIGHT_PURPLE = 0.680;
@@ -45,7 +45,7 @@ public class PedroHiveAuto extends LinearOpMode {
         follower.setPose(CloseHiveToGarden.ROUTINE.startPose);
         follower.update();
 
-        telemetry.addLine("Ready. Start at the CloseHiveToGarden starting pose, facing the hive.");
+        telemetry.addLine("Ready. Start at the CloseHiveToGarden starting");
         telemetry.update();
         waitForStart();
         if (!opModeIsActive()) {
