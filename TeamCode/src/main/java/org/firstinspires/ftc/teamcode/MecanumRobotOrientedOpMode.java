@@ -21,6 +21,8 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // motor free speed in rpm
     private static final double MAX_RPM = 312;
 
+    private static final double SLOW_TURN_INPUT = 0.10;
+
     // intake servo direction, right gets set opposite left
     private static final DcMotorSimple.Direction INTAKE_SERVO_DIRECTION = DcMotorSimple.Direction.REVERSE;
 
@@ -105,6 +107,13 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         forward = -gamepad1.left_stick_y;
         strafe = gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
+
+        // Held bumpers override stick rotation for fine aiming. Both cancel.
+        if (gamepad1.left_bumper || gamepad1.right_bumper) {
+            double leftTurn = gamepad1.left_bumper ? SLOW_TURN_INPUT : 0.0;
+            double rightTurn = gamepad1.right_bumper ? SLOW_TURN_INPUT : 0.0;
+            rotate = rightTurn - leftTurn;
+        }
 
         // A toggles the intake, servos follow
         if (gamepad1.aWasReleased()) {
