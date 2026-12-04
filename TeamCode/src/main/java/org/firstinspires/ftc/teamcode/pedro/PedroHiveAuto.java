@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
-import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -10,7 +9,6 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.PwmControl;
@@ -71,9 +69,6 @@ public class PedroHiveAuto extends LinearOpMode {
     }
 
     private Command buildAuto(Follower follower) {
-        Pose closeHive = CloseHiveToFarHive.ROUTINE.startPose;
-        Pose parkStart = ParkLeaveSimple.ROUTINE.startPose;
-
         return sequential(
                 checkHiveAndSignal(follower, "Starting close hive"),
                 CloseHiveToGarden.ROUTINE.buildCommand.apply(follower),
@@ -81,8 +76,7 @@ public class PedroHiveAuto extends LinearOpMode {
                 CloseHiveToFarHive.autoRoutine(follower, checkHiveAndSignal(follower, "Far hive")),
                 FarHiveToClose.autoRoutine(follower, CloseHiveToFarHive.END_POSE),
                 checkHiveAndSignal(follower, "Final close hive"),
-                follow(follower, line(closeHive, parkStart).linear(closeHive, parkStart)),
-                follow(follower, ParkLeaveSimple.path1())
+                follow(follower, ParkPedro.path1(FarHiveToClose.END_POSE))
         );
     }
 

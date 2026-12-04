@@ -24,7 +24,7 @@ public class FarHiveToClose extends PedroAuto {
     private static final Pose point2Control1 = poseFactory.of(13.75, 118.75, 0);
     private static final Pose point3 = poseFactory.of(12.75, 46.75, 180);
     private static final Pose point4Start = poseFactory.of(12.75, 46.75, 180);
-    private static final Pose point4 = poseFactory.of(58.75, 7.25, 90);
+    static final Pose END_POSE = poseFactory.of(58.75, 7.25, 90);
     private static final Pose point4Control1 = poseFactory.of(55.7465, 50.5173, 0);
     private static final Pose point4Control2 = poseFactory.of(4.75, 19.75, 0);
 
@@ -65,6 +65,7 @@ public class FarHiveToClose extends PedroAuto {
     }
 
     public static Path path4() {
-        return Paths.curve(point4Start, point4Control1, point4Control2, point4).linear(point4Start, point4);
+        return Paths.curve(point4Start, point4Control1, point4Control2, END_POSE)
+                .linear(point4Start, END_POSE);
     }
 }
