@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
-import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -20,17 +20,11 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     // motor free speed in rpm
     private static final double MAX_RPM = 312;
-    private static final double SHOOTER_TEST_POWER = 0.50;
+    private static final double SHOOTER_TEST_POWER = 1.0;
+    private static final double SCOOP_START_POSITION = 0.5;
+    private static final double SCOOP_ALT_POSITION = 0.3;
 
     private static final double SLOW_TURN_INPUT = 0.10;
-
-    // camera servo change per dpad press
-    private static final double SERVO_STEP = 0.04;
-
-    // goBILDA light colors as servo positions, off the goBILDA chart
-    private static final double LIGHT_OFF_POS = 0.0;
-    private static final double LIGHT_RED_POS = 0.350;
-    private static final double LIGHT_GREEN_POS = 0.5;
 
     MecanumRobotDrive drive = new MecanumRobotDrive();
 
@@ -40,11 +34,11 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // joystick and intake inputs
     double forward, strafe, rotate, intake;
 
-    // camera servo pos 0 to 1
-    private double cameraServoPos = 0.5;
-
     // intake on/off, toggled with B
     boolean intakeOn;
+
+    private Servo scoopServo;
+    private double scoopTargetPosition;
 
     private HiveDetector hiveDetector;
 
@@ -53,6 +47,10 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         hiveDetector = new HiveDetector(hardwareMap, telemetry);
 
         drive.init(hardwareMap);
+
+        scoopServo = hardwareMap.get(Servo.class, "scoop_servo");
+        scoopTargetPosition = SCOOP_START_POSITION;
+        scoopServo.setPosition(scoopTargetPosition);
 
         // set the pods up the same way the autos do, so the numbers match
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, Constants.localizerConfig.name.get());
@@ -72,8 +70,6 @@ public class MecanumRobotOrientedOpMode extends OpMode {
                 Constants.localizerConfig.yPodDirection.get());
 
         drive.setMaxRPM(MAX_RPM);
-        drive.setIntakeServoDirection(Intake.LEFT_SERVO_DIRECTION);
-        drive.setCameraServoPos(cameraServoPos);
     }
 
     @Override
@@ -84,9 +80,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     @Override
     public void stop() {
-        // The SDK already zeroes motors on a Driver Station STOP. This is about
-        // releasing the Limelight's polling thread and leaving the light off for
-        // the next run — start() recreates the poller when the opmode is reused.
+        // Release the Limelight's polling thread. start() recreates it on the next run.
         if (hiveDetector != null) {
             hiveDetector.stop();
         }
@@ -113,25 +107,17 @@ public class MecanumRobotOrientedOpMode extends OpMode {
             rotate = rightTurn - leftTurn;
         }
 
-        // B toggles the intake, servos follow
+        // B toggles the intake
         if (gamepad1.bWasReleased()) {
             intakeOn = !intakeOn;
         }
         intake = intakeOn ? 1 : 0;
 
-        // dpad moves the camera servo, kept in 0 to 1
-        if (gamepad1.dpadUpWasPressed()) {
-            cameraServoPos = Math.min(1.0, cameraServoPos + SERVO_STEP);
+        if (gamepad1.yWasPressed()) {
+            scoopTargetPosition = scoopTargetPosition == SCOOP_START_POSITION
+                    ? SCOOP_ALT_POSITION : SCOOP_START_POSITION;
+            scoopServo.setPosition(scoopTargetPosition);
         }
-        if (gamepad1.dpadDownWasPressed()) {
-            cameraServoPos = Math.max(0.0, cameraServoPos - SERVO_STEP);
-        }
-
-        // light: green while the cell is up, red while it is down, off when we
-        // cannot tell
-        drive.setTestLightPos(lightPosFor(cellState));
-
-        drive.setCameraServoPos(cameraServoPos);
 
         drive.drive(forward, strafe, rotate);
         drive.setIntake(intake);
@@ -156,26 +142,14 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         telemetry.addData("Odo Y", "%.2f in", pinpoint.getPosY(DistanceUnit.INCH));
         telemetry.addData("Odo Heading", "%.1f deg", pinpoint.getHeading(AngleUnit.DEGREES));
         telemetry.addData("IntakeOn", intakeOn);
-        telemetry.addData("CameraServoPos", drive.cameraServoPos());
-        telemetry.addData("IntakeServoLeftPower", drive.intakeServoLeftPower());
-        telemetry.addData("IntakeServoRightPower", drive.intakeServoRightPower());
+        telemetry.addData("Scoop Y (gamepad 1)", gamepad1.y);
+        telemetry.addData("Scoop target", "%.2f", scoopTargetPosition);
+        telemetry.addData("Scoop position (commanded)", "%.2f", scoopServo.getPosition());
         telemetry.addData("Hive", cellState);
 
         hiveDetector.addAprilTagTelemetry(telemetry);
 
         telemetry.update();
-    }
-
-    // green = cell up, red = cell down, off = we do not know
-    private static double lightPosFor(HiveCellState state) {
-        switch (state) {
-            case UP:
-                return LIGHT_GREEN_POS;
-            case DOWN:
-                return LIGHT_RED_POS;
-            default:
-                return LIGHT_OFF_POS;
-        }
     }
 
 }

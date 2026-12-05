@@ -3,23 +3,17 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-// mecanum drive + intake + shooter + camera servo
+// mecanum drive + intake + shooter
 public class MecanumRobotDrive {
 
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
     private Intake intake;
     private DcMotorEx shooterMotor;
-    private Servo cameraServo;
-    private ServoImplEx testLight; // hive status light
     private IMU imu;
     private double ticksPerRevFL;
     private double ticksPerRevFR;
@@ -43,14 +37,10 @@ public class MecanumRobotDrive {
          shooterMotor.setPower(0);
          shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
      }
-     cameraServo = hwMap.get(Servo.class, "camera_servo");
-     testLight = hwMap.get(ServoImplEx.class, "test_light");
-     testLight.setPwmRange(new PwmControl.PwmRange(500, 2500));
-
-     // light starts off
-     testLight.setPosition(0.0);
-
-     backRightMotor.setDirection(DcMotor.Direction.REVERSE);
+     frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+     frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+     backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+     backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
      frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -138,36 +128,6 @@ public class MecanumRobotDrive {
         maxRPM = rpm;
     }
 
-    // right servo goes opposite left
-    public void setIntakeServoDirection(DcMotorSimple.Direction direction) {
-        intake.setServoDirection(direction);
-    }
-
-    // keep in 0-1 or the sdk throws
-    public void setCameraServoPos(double pos) {
-        cameraServo.setPosition(Math.max(0.0, Math.min(1.0, pos)));
-    }
-
-    // camera servo position
-    public double cameraServoPos() {
-        return cameraServo.getPosition();
-    }
-
-    // status light position 0 to 1, 0 = off
-    public void setTestLightPos(double pos) {
-        testLight.setPosition(Math.max(0.0, Math.min(1.0, pos)));
-    }
-
-    // left servo power
-    public double intakeServoLeftPower() {
-        return intake.leftServoPower();
-    }
-
-    // right servo power
-    public double intakeServoRightPower() {
-        return intake.rightServoPower();
-    }
-
     // field relative drive; intake is controlled separately
     public void driveFieldRelative(double forward, double strafe, double rotate) {
         double theta = Math.atan2(forward, strafe);
@@ -199,9 +159,7 @@ public class MecanumRobotDrive {
         return (backRightMotor.getVelocity() / ticksPerRevBR) * 60;
     }
 
-    // Stop everything this wrapper owns. The SDK already powers motors down on a
-    // Driver Station STOP, but this leaves a clean state for the next init() of
-    // these same hardware objects (the light and intake stay where we set them).
+    // Stop all motors controlled by this wrapper.
     public void stopAll() {
         if (frontLeftMotor != null) frontLeftMotor.setVelocity(0);
         if (backLeftMotor != null) backLeftMotor.setVelocity(0);
@@ -209,6 +167,5 @@ public class MecanumRobotDrive {
         if (backRightMotor != null) backRightMotor.setVelocity(0);
         if (intake != null) intake.setPower(0.0);
         if (shooterMotor != null) shooterMotor.setPower(0);
-        if (testLight != null) testLight.setPosition(0.0);
     }
 }
