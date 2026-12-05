@@ -48,7 +48,7 @@ public class PedroHiveAuto extends LinearOpMode {
         follower.setPose(CloseHiveToGarden.ROUTINE.startPose);
         follower.update();
 
-        telemetry.addLine("Ready. Start at the CloseHiveToGarden starting");
+        telemetry.addLine("CloseHiveToGarden starting");
         telemetry.update();
         waitForStart();
         if (!opModeIsActive()) {
