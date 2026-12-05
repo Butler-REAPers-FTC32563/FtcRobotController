@@ -20,7 +20,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     // motor free speed in rpm
     private static final double MAX_RPM = 312;
-    private static final double SHOOTER_TEST_POWER = 0.15;
+    private static final double SHOOTER_TEST_POWER = 0.50;
 
     private static final double SLOW_TURN_INPUT = 0.10;
 
