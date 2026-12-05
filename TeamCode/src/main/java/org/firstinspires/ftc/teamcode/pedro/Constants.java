@@ -60,7 +60,6 @@ public class Constants {
                 c.quadraticBrakeCoefficients.set(Matrix.diag(8.54875201106463E-4, 0.0010570228277448769));
 
 
-                c.maxVelocityConstraint.set(30.0); // inches/second
                 c.maxAchievableForwardVelocity.set(59.8763404174113);
                 c.maxAchievableStrafeVelocity.set(49.364601336591676);
                 c.naturalForwardDeceleration.set(38.26463364865823);

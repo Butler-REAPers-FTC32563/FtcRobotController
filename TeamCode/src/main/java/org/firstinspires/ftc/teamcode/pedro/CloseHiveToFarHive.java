@@ -23,7 +23,7 @@ public class CloseHiveToFarHive extends PedroAuto {
     private static final Pose point4 = poseFactory.of(58.75, 124.75, -90);
     private static final Pose point5 = poseFactory.of(46.75, 124.75, 90);
     private static final Pose point6 = poseFactory.of(46.75, 127.75, 90);
-    private static final Pose point7 = poseFactory.of(61.75, 127.75, 90);
+    private static final Pose point7 = poseFactory.of(59, 124, 90);
     static final Pose END_POSE = poseFactory.of(61.75, 134.25, -90);
 
     static final Routine ROUTINE = new Routine("CloseHiveToFarHive", start, CloseHiveToFarHive::autoRoutine);
