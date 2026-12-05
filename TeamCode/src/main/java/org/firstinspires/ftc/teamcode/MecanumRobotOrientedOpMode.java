@@ -20,6 +20,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
     // motor free speed in rpm
     private static final double MAX_RPM = 312;
+    private static final double SHOOTER_TEST_POWER = 0.15;
 
     private static final double SLOW_TURN_INPUT = 0.10;
 
@@ -42,7 +43,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // camera servo pos 0 to 1
     private double cameraServoPos = 0.5;
 
-    // intake on/off, toggled with A
+    // intake on/off, toggled with B
     boolean intakeOn;
 
     private HiveDetector hiveDetector;
@@ -112,8 +113,8 @@ public class MecanumRobotOrientedOpMode extends OpMode {
             rotate = rightTurn - leftTurn;
         }
 
-        // A toggles the intake, servos follow
-        if (gamepad1.aWasReleased()) {
+        // B toggles the intake, servos follow
+        if (gamepad1.bWasReleased()) {
             intakeOn = !intakeOn;
         }
         intake = intakeOn ? 1 : 0;
@@ -134,6 +135,13 @@ public class MecanumRobotOrientedOpMode extends OpMode {
 
         drive.drive(forward, strafe, rotate);
         drive.setIntake(intake);
+
+        if (drive.hasShooter()) {
+            drive.setShooterPower(gamepad1.a ? SHOOTER_TEST_POWER : 0.0);
+            telemetry.addData("Shooter Position", "%d ticks", drive.shooterPositionTicks());
+        } else {
+            telemetry.addData("Shooter Position", "Configure shooter_motor");
+        }
 
         telemetry.addData("Forward", forward);
         telemetry.addData("Strafe", strafe);

@@ -12,11 +12,12 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-// mecanum drive + intake + camera servo
+// mecanum drive + intake + shooter + camera servo
 public class MecanumRobotDrive {
 
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
     private Intake intake;
+    private DcMotorEx shooterMotor;
     private Servo cameraServo;
     private ServoImplEx testLight; // hive status light
     private IMU imu;
@@ -37,6 +38,11 @@ public class MecanumRobotDrive {
      frontRightMotor = hwMap.get(DcMotorEx.class, "front_right_motor");
      backRightMotor = hwMap.get(DcMotorEx.class, "back_right_motor");
      intake = new Intake(hwMap);
+     shooterMotor = hwMap.tryGet(DcMotorEx.class, "shooter_motor");
+     if (shooterMotor != null) {
+         shooterMotor.setPower(0);
+         shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+     }
      cameraServo = hwMap.get(Servo.class, "camera_servo");
      testLight = hwMap.get(ServoImplEx.class, "test_light");
      testLight.setPwmRange(new PwmControl.PwmRange(500, 2500));
@@ -110,6 +116,21 @@ public class MecanumRobotDrive {
     // intake is its own mechanism now, so it can run without driving
     public void setIntake(double power) {
         intake.setPower(power);
+    }
+
+    public void setShooterPower(double power) {
+        if (shooterMotor == null) {
+            throw new IllegalStateException("Configure a motor named shooter_motor before setting shooter power");
+        }
+        shooterMotor.setPower(power);
+    }
+
+    public boolean hasShooter() {
+        return shooterMotor != null;
+    }
+
+    public int shooterPositionTicks() {
+        return shooterMotor.getCurrentPosition();
     }
 
     // max motor speed
@@ -187,6 +208,7 @@ public class MecanumRobotDrive {
         if (frontRightMotor != null) frontRightMotor.setVelocity(0);
         if (backRightMotor != null) backRightMotor.setVelocity(0);
         if (intake != null) intake.setPower(0.0);
+        if (shooterMotor != null) shooterMotor.setPower(0);
         if (testLight != null) testLight.setPosition(0.0);
     }
 }
