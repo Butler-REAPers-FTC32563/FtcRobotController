@@ -18,6 +18,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 
 @Autonomous(name = "Pedro Hive Auto", group = "Autonomous")
 public class PedroHiveAuto extends LinearOpMode {
@@ -34,6 +35,8 @@ public class PedroHiveAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        Intake intake = new Intake(hardwareMap);
+        intake.setServoDirection(Intake.LEFT_SERVO_DIRECTION);
         hiveDetector = new HiveDetector(hardwareMap, telemetry);
         hardwareMap.get(Servo.class, "camera_servo").setPosition(0.66);
         hiveLight = hardwareMap.get(ServoImplEx.class, "test_light");
@@ -53,6 +56,7 @@ public class PedroHiveAuto extends LinearOpMode {
         }
 
         try {
+            intake.setPower(1.0);
             hiveDetector.start();
             Scheduler.schedule(buildAuto(follower));
             while (opModeIsActive()) {
@@ -62,6 +66,7 @@ public class PedroHiveAuto extends LinearOpMode {
                 telemetry.update();
             }
         } finally {
+            intake.setPower(0.0);
             hiveLight.setPosition(LIGHT_OFF);
             follower.stop();
             hiveDetector.stop();

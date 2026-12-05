@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -16,11 +15,10 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 // mecanum drive + intake + camera servo
 public class MecanumRobotDrive {
 
-    private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor, intakeMotor;
+    private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
+    private Intake intake;
     private Servo cameraServo;
     private ServoImplEx testLight; // hive status light
-    private CRServo intakeServoLeft;
-    private CRServo intakeServoRight;
     private IMU imu;
     private double ticksPerRevFL;
     private double ticksPerRevFR;
@@ -38,16 +36,10 @@ public class MecanumRobotDrive {
      backLeftMotor = hwMap.get(DcMotorEx.class, "back_left_motor");
      frontRightMotor = hwMap.get(DcMotorEx.class, "front_right_motor");
      backRightMotor = hwMap.get(DcMotorEx.class, "back_right_motor");
-     intakeMotor = hwMap.get(DcMotorEx.class, "intake_motor");
+     intake = new Intake(hwMap);
      cameraServo = hwMap.get(Servo.class, "camera_servo");
      testLight = hwMap.get(ServoImplEx.class, "test_light");
      testLight.setPwmRange(new PwmControl.PwmRange(500, 2500));
-     intakeServoLeft = hwMap.get(CRServo.class, "intake_servo_left");
-     intakeServoRight = hwMap.get(CRServo.class, "intake_servo_right");
-
-     // stop them til drive runs
-     intakeServoLeft.setPower(0.0);
-     intakeServoRight.setPower(0.0);
 
      // light starts off
      testLight.setPosition(0.0);
@@ -116,10 +108,8 @@ public class MecanumRobotDrive {
     }
 
     // intake is its own mechanism now, so it can run without driving
-    public void setIntake(double intake) {
-        intakeMotor.setPower(intake);
-        intakeServoLeft.setPower(intake);
-        intakeServoRight.setPower(intake);
+    public void setIntake(double power) {
+        intake.setPower(power);
     }
 
     // max motor speed
@@ -129,8 +119,7 @@ public class MecanumRobotDrive {
 
     // right servo goes opposite left
     public void setIntakeServoDirection(DcMotorSimple.Direction direction) {
-        intakeServoLeft.setDirection(direction);
-        intakeServoRight.setDirection(direction.inverted());
+        intake.setServoDirection(direction);
     }
 
     // keep in 0-1 or the sdk throws
@@ -150,12 +139,12 @@ public class MecanumRobotDrive {
 
     // left servo power
     public double intakeServoLeftPower() {
-        return intakeServoLeft.getPower();
+        return intake.leftServoPower();
     }
 
     // right servo power
     public double intakeServoRightPower() {
-        return intakeServoRight.getPower();
+        return intake.rightServoPower();
     }
 
     // field relative drive; intake is controlled separately
@@ -197,9 +186,7 @@ public class MecanumRobotDrive {
         if (backLeftMotor != null) backLeftMotor.setVelocity(0);
         if (frontRightMotor != null) frontRightMotor.setVelocity(0);
         if (backRightMotor != null) backRightMotor.setVelocity(0);
-        if (intakeMotor != null) intakeMotor.setPower(0);
-        if (intakeServoLeft != null) intakeServoLeft.setPower(0);
-        if (intakeServoRight != null) intakeServoRight.setPower(0);
+        if (intake != null) intake.setPower(0.0);
         if (testLight != null) testLight.setPosition(0.0);
     }
 }

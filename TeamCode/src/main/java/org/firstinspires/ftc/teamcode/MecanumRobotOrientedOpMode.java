@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector.HiveCellState;
+import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -21,8 +21,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // motor free speed in rpm
     private static final double MAX_RPM = 312;
 
-    // intake servo direction, right gets set opposite left
-    private static final DcMotorSimple.Direction INTAKE_SERVO_DIRECTION = DcMotorSimple.Direction.REVERSE;
+    private static final double SLOW_TURN_INPUT = 0.10;
 
     // camera servo change per dpad press
     private static final double SERVO_STEP = 0.04;
@@ -72,7 +71,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
                 Constants.localizerConfig.yPodDirection.get());
 
         drive.setMaxRPM(MAX_RPM);
-        drive.setIntakeServoDirection(INTAKE_SERVO_DIRECTION);
+        drive.setIntakeServoDirection(Intake.LEFT_SERVO_DIRECTION);
         drive.setCameraServoPos(cameraServoPos);
     }
 
@@ -105,6 +104,13 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         forward = -gamepad1.left_stick_y;
         strafe = gamepad1.left_stick_x;
         rotate = gamepad1.right_stick_x;
+
+        // Held bumpers override stick rotation for fine aiming. Both cancel.
+        if (gamepad1.left_bumper || gamepad1.right_bumper) {
+            double leftTurn = gamepad1.left_bumper ? SLOW_TURN_INPUT : 0.0;
+            double rightTurn = gamepad1.right_bumper ? SLOW_TURN_INPUT : 0.0;
+            rotate = rightTurn - leftTurn;
+        }
 
         // A toggles the intake, servos follow
         if (gamepad1.aWasReleased()) {
