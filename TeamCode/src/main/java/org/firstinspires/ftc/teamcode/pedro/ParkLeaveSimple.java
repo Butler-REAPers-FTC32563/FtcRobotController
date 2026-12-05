@@ -9,7 +9,9 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+@Autonomous
 final class ParkLeaveSimple extends PedroAuto {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
