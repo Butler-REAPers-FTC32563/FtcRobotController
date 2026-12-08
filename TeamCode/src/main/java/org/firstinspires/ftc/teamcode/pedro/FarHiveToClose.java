@@ -12,7 +12,6 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-@Autonomous(name = "FarHiveToClose", group = "Autonomous")
 public class FarHiveToClose extends PedroAuto {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();

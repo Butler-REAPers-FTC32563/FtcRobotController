@@ -22,7 +22,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     private static final double MAX_RPM = 312;
     private static final double SHOOTER_TEST_POWER = 1.0;
     private static final double SCOOP_START_POSITION = 0.3;
-    private static final double SCOOP_ALT_POSITION = 0.8z;
+    private static final double SCOOP_ALT_POSITION = 0.82;
 
     private static final double SLOW_TURN_INPUT = 0.10;
 
@@ -111,7 +111,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         if (gamepad1.bWasReleased()) {
             intakeOn = !intakeOn;
         }
-        intake = intakeOn ? 1 : 0;
+        intake = intakeOn ? 0.75 : 0;
 
         if (gamepad1.yWasPressed()) {
             scoopTargetPosition = scoopTargetPosition == SCOOP_START_POSITION

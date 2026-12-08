@@ -79,7 +79,7 @@ public class MecanumRobotDrive {
         maxPower = Math.max(maxPower, Math.abs(backRightPower));
 
         // Double the divisor to halve all normalized wheel speeds.
-        maxPower *= 2.0;
+        maxPower *= 4.0;
 
         frontLeftPower = frontLeftPower / maxPower;
         backLeftPower = backLeftPower / maxPower;

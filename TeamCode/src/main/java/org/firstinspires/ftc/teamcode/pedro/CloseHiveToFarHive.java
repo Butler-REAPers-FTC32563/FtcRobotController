@@ -10,7 +10,6 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous(name = "CloseHiveToFarHive", group = "Autonomous")
 public class CloseHiveToFarHive extends PedroAuto {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();

@@ -14,17 +14,19 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @Autonomous(name = "LeaveParkAuto", group = "Autonomous")
 public class LeaveParkAuto extends LinearOpMode {
+
+    private Servo scoopServo;
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(58.75, 7.25, 90);
-    private final Pose path1 = poseFactory.of(10.75, 94.75, 90);
-    private final Pose path1Control1 = poseFactory.of(19.75, 34.75, 0);
+    private final Pose start = poseFactory.of(7.75, 76.75, 90);
+    private final Pose path1 = poseFactory.of(7.75, 94.75, 90);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -35,6 +37,9 @@ public class LeaveParkAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        scoopServo = hardwareMap.get(Servo.class, "scoop_servo");
+        scoopServo.setPosition(0.3);
+
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
@@ -61,6 +66,6 @@ public class LeaveParkAuto extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).constant(path1);
+        return Paths.line(start, path1).constant(path1);
     }
 }

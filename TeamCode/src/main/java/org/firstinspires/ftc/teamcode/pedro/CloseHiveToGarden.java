@@ -13,7 +13,6 @@ import com.pedropathing.ivy.Command;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous(name = "CloseHiveToGarden", group = "Autonomous")
 public class CloseHiveToGarden extends PedroAuto {
 
 
