@@ -89,7 +89,7 @@ public class AprilTagWebcam {
                 } catch (Exception e) {
                     // Handles Eceptions, which might occur if the camera is unplugged
                     // or the controls are not supported on this camera.
-                    telemetry.addData("Camera Control Error", c.getMessage());
+                    telemetry.addData("Camera Control Error", e.getMessage());
                     telemetry.update();
                 }
             }
@@ -105,35 +105,33 @@ public class AprilTagWebcam {
 
         public void displayDetectionTelemetry(AprilTagDetection detectedId) {
             if (detectedId == null) {return;}
-            if (detectedId.netadata != null) {
-                telemetry.addLine(String.
+            if (detectedId.metadata != null) {
+                telemetry.addLine(String.format("\n=== (ID %d) %S", detectedId.id, detectedId.metadata.name));
+                telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f (cm)", detectedId.ftcPose.x, detectedId.ftcPose.y, detectedId.ftcPose.z));
+                telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f (deg)",detectedId.ftcPose.pitch, detectedId.ftcPose.roll);
+                telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f (cm, deg, deg)", detectedId.ftcPose.range, detectedId.ftcPose
+            } else {
+                telemetry.addLine(String.format("\n==== (ID %d) Unknown", detectedId.id));
+                telemetry.addLine(String.format("Center %6.0f %6.0f (pixels)", detectedId.center.x, detectedId.center.y));
+            }
+
+        }
+
+        public AprilTagDetection getTagBySpecificID(int id) {
+            for (AprilTagDetection detection : detectedTags) {
+                if (detection.id == id) {
+                    return detection;
+                }
+            }
+            return null;
+        }
+
+        public void stop() {
+            if (visionPortal != null) {
+                visionPortal.close();
+            }
+        }
+    }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
