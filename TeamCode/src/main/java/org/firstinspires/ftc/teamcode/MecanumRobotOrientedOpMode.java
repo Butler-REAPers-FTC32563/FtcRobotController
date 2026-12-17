@@ -142,9 +142,6 @@ public class MecanumRobotOrientedOpMode extends OpMode {
         telemetry.addData("Odo Y", "%.2f in", pinpoint.getPosY(DistanceUnit.INCH));
         telemetry.addData("Odo Heading", "%.1f deg", pinpoint.getHeading(AngleUnit.DEGREES));
         telemetry.addData("IntakeOn", intakeOn);
-        telemetry.addData("Scoop Y (gamepad 1)", gamepad1.y);
-        telemetry.addData("Scoop target", "%.2f", scoopTargetPosition);
-        telemetry.addData("Scoop position (commanded)", "%.2f", scoopServo.getPosition());
         telemetry.addData("Hive", cellState);
 
         hiveDetector.addAprilTagTelemetry(telemetry);
