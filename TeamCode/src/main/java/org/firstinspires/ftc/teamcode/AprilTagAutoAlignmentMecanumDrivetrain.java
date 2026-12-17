@@ -2,9 +2,13 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.mechanisms.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
@@ -12,12 +16,12 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
     private final MecanumRobotDrive drive = new MecanumRobotDrive();
 
     // ------------------ PD controller -------------------
-    double kp = 0.0002;
-    double error = 0:
+    double kP = 0.0002;
+    double error = 0;
     double lasterror = 0;
     double goalx = 0; // offset here
     double angletolerance = 0.4;
-    double kd = 0.0001;
+    double kD = 0.0001;
     double curTime = 0;
     double lastTime =0;
 
@@ -32,7 +36,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
     @Override
     public void init() {
         aprilTagWebcam.init(hardwareMap, telemetry);
-        drive.init(hardwareMap, false);
+        drive.init(hardwareMap);
 
         telemetry.addLine("Initialized");
     }
@@ -44,6 +48,82 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
     @Override
     public void loop() {
+        // -------------- get mecanum drive inputs -------------
+        forward = -gamepad1.left_stick_y;
+        strafe = gamepad1.left_stick_x;
+        rotate = gamepad1.right_stick_x;
 
+        // --------------- get april tag info -----------------
+        aprilTagWebcam.update();
+        AprilTagDetection id20 = aprilTagWebcam.getTagBySpecificID(20);
+
+        // ----------------- auto align rotation logic -----------------
+
+        if (gamepad1.left_trigger > 0.3) {
+            if (id20 != null) {
+                error = goalx - id20.ftcPose.bearing; // tx
+
+                if (Math.abs(error) < angletolerance) {
+                    rotate = 0;
+                } else {
+                   double pTerm = error * kP;
+
+                    double dT = curTime - lastTime;
+                    double dTerm = ((error - lasterror) / dT) * kD;
+
+                    rotate = Range.clip(pTerm + dTerm, -0.4, 0.4);
+
+                    lasterror = error;
+                    lastTime = curTime;
+                }
+            } else {
+                lastTime = getRuntime();
+                lasterror = 0;
+            }
+        } else {
+            lasterror = 0;
+            lastTime = getRuntime();
+        }
+
+        // drive our Motors!
+        drive.drive(forward, strafe, rotate);
+
+        // update P and D on the fly
+        // 'B' button cycles through the different step sizes for tuning precision.
+        if (gamepad1.bWasPressed()) {
+            stepIndex = (stepIndex + 1) % stepSizes.length; // Modulo wraps the index back to 0.
+        }
+
+        // D-pad left/right adjusts the P Grain
+        if (gamepad1.dpadLeftWasPressed()) {
+            kP -= stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadRightWasPressed()) {
+            kP += stepSizes[stepIndex];
+        }
+
+
+        // D-pad ip/down adjusts the D gain.
+        if (gamepad1.dpadUpWasPressed()) {
+            kD += stepSizes[stepIndex];
+        }
+        if (gamepad1.dpadDownWasPressed()) {
+            kD -= stepSizes[stepIndex];
+        }
+
+        // -------------- telemetry --------------
+        if (id20 != null) {
+            if (gamepad1.left_trigger > 0.3) {
+                telemetry.addLine("AUTO ALIGN");
+            }
+            aprilTagWebcam.displayDetectionTelemetry(id20);
+            telemetry.addData("Error", error);
+        } else {
+            telemetry.addLine("MANUAL Rotate Mode");
+        }
+        telemetry.addLine("______________________________");
+        telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP);
+        telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD);
+        telemetry.addData("Step Size","%.4f (B Button)", stepSizes[stepIndex]);
     }
 }
