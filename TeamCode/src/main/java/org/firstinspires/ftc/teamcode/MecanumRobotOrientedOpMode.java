@@ -34,6 +34,10 @@ public class MecanumRobotOrientedOpMode extends OpMode {
     // joystick and intake inputs
     double forward, strafe, rotate, intake;
 
+    protected void applyDrive() {
+        drive.drive(forward, strafe, rotate);
+    }
+
     // intake on/off, toggled with B
     boolean intakeOn;
 
@@ -119,7 +123,7 @@ public class MecanumRobotOrientedOpMode extends OpMode {
             scoopServo.setPosition(scoopTargetPosition);
         }
 
-        drive.drive(forward, strafe, rotate);
+        applyDrive();
         drive.setIntake(intake);
 
         if (drive.hasShooter()) {
