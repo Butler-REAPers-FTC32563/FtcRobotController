@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.mechanisms.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
@@ -48,6 +48,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
     @Override
     public void loop() {
+        curTime = getRuntime();
         // -------------- get mecanum drive inputs -------------
         forward = -gamepad1.left_stick_y;
         strafe = gamepad1.left_stick_x;
@@ -55,12 +56,12 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
         // --------------- get april tag info -----------------
         aprilTagWebcam.update();
-        AprilTagDetection id20 = aprilTagWebcam.getTagBySpecificID(20);
+        AprilTagSingleDetection id20 = aprilTagWebcam.getTagBySpecificID(20);
 
         // ----------------- auto align rotation logic -----------------
 
         if (gamepad1.left_trigger > 0.3) {
-            if (id20 != null) {
+            if (id20 != null && id20.ftcPose != null) {
                 error = goalx - id20.ftcPose.bearing; // tx
 
                 if (Math.abs(error) < angletolerance) {
@@ -69,7 +70,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
                    double pTerm = error * kP;
 
                     double dT = curTime - lastTime;
-                    double dTerm = ((error - lasterror) / dT) * kD;
+                    double dTerm = dT > 0 ? ((error - lasterror) / dT) * kD : 0;
 
                     rotate = Range.clip(pTerm + dTerm, -0.4, 0.4);
 
@@ -113,7 +114,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
         // -------------- telemetry --------------
         if (id20 != null) {
-            if (gamepad1.left_trigger > 0.3) {
+            if (gamepad1.left_trigger > 0.3 && id20.ftcPose != null) {
                 telemetry.addLine("AUTO ALIGN");
             }
             aprilTagWebcam.displayDetectionTelemetry(id20);
@@ -125,5 +126,9 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP);
         telemetry.addData("Tuning D", "%.4f (D-Pad U/D)", kD);
         telemetry.addData("Step Size","%.4f (B Button)", stepSizes[stepIndex]);
+    }
+    @Override
+    public void stop() {
+        aprilTagWebcam.stop();
     }
 }

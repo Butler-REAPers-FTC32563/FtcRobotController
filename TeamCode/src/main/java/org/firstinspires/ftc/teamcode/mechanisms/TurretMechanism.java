@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.openftc.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
 public class TurretMechanism {
     public DcMotorEx turret;
@@ -49,7 +49,7 @@ public class TurretMechanism {
         double deltaTime = timer.seconds();
         timer.reset();
 
-        if (curID == null) {
+        if (curID == null || curID.ftcPose == null) {
             turret.setPower(0);
             lasterror = 0;
             return;
