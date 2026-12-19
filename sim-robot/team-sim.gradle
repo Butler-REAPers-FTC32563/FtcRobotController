@@ -1,0 +1,80 @@
+// Extend the pinned desktop simulator without patching the submodule checkout.
+gradle.afterProject { project ->
+    if (project.name != 'ftc-sim' || project.state.failure != null) return
+
+    project.configurations.aar.dependencies.removeAll {
+        it.group == 'com.pedropathing' && it.name == 'revhub'
+    }
+    project.dependencies.add('aar', 'com.pedropathing:revhub:3.0.2@aar')
+    project.dependencies.add('sdk', 'com.pedropathing:core:3.0.2')
+    project.dependencies.add('aar', 'com.pedropathing.ivy:pedro:1.1.1@aar')
+    project.dependencies.add('sdk', 'com.pedropathing.ivy:core:1.1.1')
+
+    def sourceDir = project.file('src/main/java/sim')
+    def worldSource = new File(sourceDir, 'SimWorld.java')
+    def motorSource = new File(sourceDir, 'SimMotor.java')
+    def cameraSource = new File(sourceDir, 'SimLimelight.java')
+    def generated = project.layout.buildDirectory.dir('generated/team-sim')
+    def prepareSources = project.tasks.register('prepareTeamSimSources', Sync) {
+        into(generated.map { it.dir('sim') })
+
+        // Add the team's device lookup after upstream's unplug check and before its built-in lookup.
+        def deviceLookup = '        if (robot.strictNames()) {'
+        def extraDevices = '''        if (robot instanceof TeamRobot team) {
+            Object device = team.extraDevice(type, name);
+            if (device != null) {
+                requested.add(type.getSimpleName() + " \\"" + name + "\\"");
+                return device;
+            }
+        }'''
+        from(worldSource) {
+            filter { line -> line == deviceLookup ? extraDevices + '\n' + line : line }
+        }
+
+        def motorConstructor = '        this.device = Fakes.proxy(DcMotorEx.class, name, (method, a) -> {'
+        def motorMethods = '            switch (method) {'
+        def motorType = '''        var motorType = new com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType();
+        motorType.setTicksPerRev(ticksPerRev);
+        motorType.setMaxRPM(freeRpm);
+        motorType.setAchieveableMaxRPMFraction(1);'''
+        from(motorSource) {
+            filter { line ->
+                if (line == motorConstructor) return motorType + '\n' + line
+                if (line == motorMethods) return line + '\n                case "getMotorType": return motorType;'
+                return line
+            }
+        }
+
+        def cameraState = '    private LLResult latest;'
+        def cameraCapture = '            inFlight.addLast(new Object[]{now, physics.limelightTags()});'
+        def cameraResult = '            json.put("v", tags.isEmpty() ? 0 : 1);'
+        def cameraSwitch = '    public boolean pipelineSwitch(int index) {'
+        from(cameraSource) {
+            filter { line ->
+                if (line == cameraState) return line + '\n    private int pipeline;'
+                if (line == cameraCapture) return '            inFlight.addLast(new Object[]{now, pipeline == 8 ? List.of() : physics.limelightTags()});'
+                if (line == cameraResult) return line + '\n            json.put("pID", pipeline);'
+                if (line == cameraSwitch) return '''    public synchronized boolean pipelineSwitch(int index) {
+        pipeline = index;
+        inFlight.clear();
+        latest = null;
+        lastCaptureAt = 0;'''
+                return line
+            }
+        }
+
+        doFirst {
+            def anchors = [[worldSource, deviceLookup], [motorSource, motorConstructor], [motorSource, motorMethods],
+                           [cameraSource, cameraState], [cameraSource, cameraCapture], [cameraSource, cameraResult],
+                           [cameraSource, cameraSwitch]]
+            anchors.each { source, anchor ->
+                if (source.readLines('UTF-8').count { it == anchor } != 1) {
+                    throw new GradleException("The upstream ${source.name} changed. Update team-sim.gradle.")
+                }
+            }
+        }
+    }
+    project.sourceSets.main.java.srcDir(generated)
+    project.sourceSets.main.java.exclude { it.file in [worldSource, motorSource, cameraSource] }
+    project.tasks.named('compileJava') { dependsOn(prepareSources) }
+}
