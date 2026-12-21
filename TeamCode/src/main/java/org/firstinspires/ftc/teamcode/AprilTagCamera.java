@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.mechanisms;
+package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public class AprilTagWebcam {
+final class AprilTagCamera {
 
     private AprilTagProcessor aprilTagProcessor;
 
@@ -133,6 +133,3 @@ public class AprilTagWebcam {
             }
         }
     }
-
-
-

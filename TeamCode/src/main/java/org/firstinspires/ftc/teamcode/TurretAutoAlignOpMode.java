@@ -3,13 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.mechanisms.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.mechanisms.TurretMechanism;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class TurretAutoAlignOpMode extends OpMode {
-    private final AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
+    private final AprilTagCamera camera = new AprilTagCamera();
     private final TurretMechanism turret = new TurretMechanism();
 
     private final double[] stepSizes = {0.1, 0.01, 0.001, 0.0001, 0.00001};
@@ -17,7 +16,7 @@ public class TurretAutoAlignOpMode extends OpMode {
 
     @Override
     public void init() {
-        aprilTagWebcam.init(hardwareMap, telemetry);
+        camera.init(hardwareMap, telemetry);
         turret.init(hardwareMap);
 
         telemetry.addLine("Initialized all mechanisms");
@@ -31,8 +30,8 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void loop() {
         // vision logic
-        aprilTagWebcam.update();
-        AprilTagSingleDetection id20 = aprilTagWebcam.getTagBySpecificID(20);
+        camera.update();
+        AprilTagSingleDetection id20 = camera.getTagBySpecificID(20);
 
         turret.update(id20);
 
@@ -70,6 +69,6 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void stop() {
         turret.stop();
-        aprilTagWebcam.stop();
+        camera.stop();
     }
 }

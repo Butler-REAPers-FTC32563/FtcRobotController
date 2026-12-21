@@ -2,17 +2,14 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.ImuOrientationOnRobot;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.mechanisms.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
-    private final AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
+    private final AprilTagCamera camera = new AprilTagCamera();
     private final MecanumRobotDrive drive = new MecanumRobotDrive();
 
     // ------------------ PD controller -------------------
@@ -35,7 +32,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
     @Override
     public void init() {
-        aprilTagWebcam.init(hardwareMap, telemetry);
+        camera.init(hardwareMap, telemetry);
         drive.init(hardwareMap);
 
         telemetry.addLine("Initialized");
@@ -55,8 +52,8 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         rotate = gamepad1.right_stick_x;
 
         // --------------- get april tag info -----------------
-        aprilTagWebcam.update();
-        AprilTagSingleDetection id20 = aprilTagWebcam.getTagBySpecificID(20);
+        camera.update();
+        AprilTagSingleDetection id20 = camera.getTagBySpecificID(20);
 
         // ----------------- auto align rotation logic -----------------
 
@@ -117,7 +114,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
             if (gamepad1.left_trigger > 0.3 && id20.ftcPose != null) {
                 telemetry.addLine("AUTO ALIGN");
             }
-            aprilTagWebcam.displayDetectionTelemetry(id20);
+            camera.displayDetectionTelemetry(id20);
             telemetry.addData("Error", error);
         } else {
             telemetry.addLine("MANUAL Rotate Mode");
@@ -129,6 +126,6 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
     }
     @Override
     public void stop() {
-        aprilTagWebcam.stop();
+        camera.stop();
     }
 }
