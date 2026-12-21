@@ -45,13 +45,19 @@ public class TurretMechanism {
         timer.reset();
     }
 
+    public void stop() {
+        if (turret != null) {
+            turret.setPower(0);
+        }
+        lasterror = 0;
+    }
+
     public void update(AprilTagDetection curID) {
         double deltaTime = timer.seconds();
         timer.reset();
 
         if (curID == null || curID.ftcPose == null) {
-            turret.setPower(0);
-            lasterror = 0;
+            stop();
             return;
         }
 
