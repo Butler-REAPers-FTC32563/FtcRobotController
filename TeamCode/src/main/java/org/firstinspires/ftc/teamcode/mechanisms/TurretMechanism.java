@@ -20,7 +20,7 @@ public class TurretMechanism {
     private double power = 0;
     private final ElapsedTime timer = new ElapsedTime();
 
-    private void init(HardwareMap hwMap) {
+    public void init(HardwareMap hwMap) {
         turret = hwMap.get(DcMotorEx.class, "turret");
         turret.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
