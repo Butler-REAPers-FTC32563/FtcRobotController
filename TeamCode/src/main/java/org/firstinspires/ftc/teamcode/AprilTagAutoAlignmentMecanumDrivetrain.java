@@ -4,9 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.mechanisms.AprilTagLimelight;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
@@ -33,8 +31,8 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
     @Override
     public void init() {
-     limelight.init(hardwareMap, telemetry);
         drive.init(hardwareMap);
+        limelight.init(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized");
     }
@@ -53,35 +51,27 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         rotate = gamepad1.right_stick_x;
 
         // --------------- get april tag info -----------------
-        limelight.update();
-        AprilTagSingleDetection id20 = limelight.getTagBySpecificID(20);
+        double bearing = limelight.getBearingDegrees(20);
+        boolean autoAlign = gamepad1.left_trigger > 0.3 && Double.isFinite(bearing);
 
         // ----------------- auto align rotation logic -----------------
 
-        if (gamepad1.left_trigger > 0.3) {
-            if (id20 != null && id20.ftcPose != null) {
-                error = goalx - id20.ftcPose.bearing; // tx
-
-                if (Math.abs(error) < angletolerance) {
-                    rotate = 0;
-                } else {
-                   double pTerm = error * kP;
-
-                    double dT = curTime - lastTime;
-                    double dTerm = dT > 0 ? ((error - lasterror) / dT) * kD : 0;
-
-                    rotate = Range.clip(pTerm + dTerm, -0.4, 0.4);
-
-                    lasterror = error;
-                    lastTime = curTime;
-                }
+        if (autoAlign) {
+            error = goalx - bearing;
+            if (Math.abs(error) < angletolerance) {
+                rotate = 0;
             } else {
-                lastTime = getRuntime();
-                lasterror = 0;
+                double pTerm = error * kP;
+                double dT = curTime - lastTime;
+                double dTerm = dT > 0 ? ((error - lasterror) / dT) * kD : 0;
+
+                rotate = Range.clip(pTerm + dTerm, -0.4, 0.4);
+                lasterror = error;
+                lastTime = curTime;
             }
         } else {
             lasterror = 0;
-            lastTime = getRuntime();
+            lastTime = curTime;
         }
 
         // drive our Motors!
@@ -111,11 +101,8 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         }
 
         // -------------- telemetry --------------
-        if (id20 != null) {
-            if (gamepad1.left_trigger > 0.3 && id20.ftcPose != null) {
-                telemetry.addLine("AUTO ALIGN");
-            }
-            limelight.displayDetectionTelemetry(id20);
+        if (autoAlign) {
+            telemetry.addLine("AUTO ALIGN");
             telemetry.addData("Error", error);
         } else {
             telemetry.addLine("MANUAL Rotate Mode");
@@ -126,6 +113,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         telemetry.addData("Step Size","%.4f (B Button)", stepSizes[stepIndex]);
     }
     @Override
-    public void stop() {limelight.stop();
+    public void stop() {
+        limelight.stop();
     }
 }

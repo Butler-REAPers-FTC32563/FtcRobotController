@@ -3,13 +3,11 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.mechanisms.AprilTagCamera;
 import org.firstinspires.ftc.teamcode.mechanisms.TurretMechanism;
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class TurretAutoAlignOpMode extends OpMode {
-    private final AprilTagCamera camera = new AprilTagCamera();
+    private final AprilTagLimelight limelight = new AprilTagLimelight();
     private final TurretMechanism turret = new TurretMechanism();
 
     private final double[] stepSizes = {0.1, 0.01, 0.001, 0.0001, 0.00001};
@@ -17,8 +15,8 @@ public class TurretAutoAlignOpMode extends OpMode {
 
     @Override
     public void init() {
-        camera.init(hardwareMap, telemetry);
         turret.init(hardwareMap);
+        limelight.init(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized all mechanisms");
     }
@@ -31,10 +29,8 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void loop() {
         // vision logic
-        camera.update();
-        AprilTagSingleDetection id20 = camera.getTagBySpecificID(20);
-
-        turret.update(id20);
+        double bearing = limelight.getBearingDegrees(20);
+        turret.update(bearing);
 
         if (gamepad1.backWasPressed()) {
             stepIndex = (stepIndex + 1) % stepSizes.length;
@@ -56,10 +52,8 @@ public class TurretAutoAlignOpMode extends OpMode {
             turret.setkD(turret.getkD() - stepSizes[stepIndex]);
         }
 
-        if (id20 != null && id20.ftcPose != null) {
-            telemetry.addData("Tag ID", id20.id);
-        } else {
-            telemetry.addLine("No tag pose. Turret stopped.");
+        if (!Double.isFinite(bearing)) {
+            telemetry.addLine("No usable tag 20. Turret stopped.");
         }
         telemetry.addLine("-------------------------------");
         telemetry.addData("Tuning P", "%.5f (D-Pad L/R)", turret.getkP());
@@ -70,6 +64,6 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void stop() {
         turret.stop();
-        camera.stop();
+        limelight.stop();
     }
 }

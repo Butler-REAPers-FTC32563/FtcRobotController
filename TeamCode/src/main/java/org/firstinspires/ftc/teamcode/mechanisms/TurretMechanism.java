@@ -6,8 +6,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-
 public class TurretMechanism {
     public DcMotorEx turret;
 
@@ -52,18 +50,18 @@ public class TurretMechanism {
         lasterror = 0;
     }
 
-    public void update(AprilTagDetection curID) {
+    public void update(double bearingDegrees) {
         double deltaTime = timer.seconds();
         timer.reset();
 
-        if (curID == null || curID.ftcPose == null) {
+        if (!Double.isFinite(bearingDegrees)) {
             stop();
             return;
         }
 
         // --------- start PD controller ---------
 
-        double error = goalx - curID.ftcPose.bearing;
+        double error = goalx - bearingDegrees;
         double pTerm = error * kP;
 
         double dTerm = 0;
