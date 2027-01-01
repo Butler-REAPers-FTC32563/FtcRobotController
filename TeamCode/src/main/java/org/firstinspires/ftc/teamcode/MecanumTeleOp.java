@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -59,7 +58,6 @@ public abstract class MecanumTeleOp extends OpMode {
         }
 
         drive.setMaxRPM(MAX_RPM);
-        drive.setIntakeServoDirection(Intake.LEFT_SERVO_DIRECTION);
         drive.setCameraServoPos(cameraServoPos);
     }
 
@@ -212,8 +210,6 @@ public abstract class MecanumTeleOp extends OpMode {
         }
         telemetry.addData("IntakeOn", intakeOn);
         telemetry.addData("CameraServoPos", drive.cameraServoPos());
-        telemetry.addData("IntakeServoLeftPower", drive.intakeServoLeftPower());
-        telemetry.addData("IntakeServoRightPower", drive.intakeServoRightPower());
         telemetry.update();
     }
 }

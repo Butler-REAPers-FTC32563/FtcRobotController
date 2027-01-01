@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -124,11 +123,6 @@ public class MecanumRobotDrive {
         maxRPM = rpm;
     }
 
-    // right servo goes opposite left
-    public void setIntakeServoDirection(DcMotorSimple.Direction direction) {
-        intake.setServoDirection(direction);
-    }
-
     // keep in 0-1 or the sdk throws
     public void setCameraServoPos(double pos) {
         cameraServo.setPosition(Math.max(0.0, Math.min(1.0, pos)));
@@ -137,16 +131,6 @@ public class MecanumRobotDrive {
     // camera servo position
     public double cameraServoPos() {
         return cameraServo.getPosition();
-    }
-
-    // left servo power
-    public double intakeServoLeftPower() {
-        return intake.leftServoPower();
-    }
-
-    // right servo power
-    public double intakeServoRightPower() {
-        return intake.rightServoPower();
     }
 
     public void resetDriveYaw() {

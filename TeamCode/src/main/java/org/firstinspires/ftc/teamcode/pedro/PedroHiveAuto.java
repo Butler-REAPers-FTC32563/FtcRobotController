@@ -36,7 +36,6 @@ public class PedroHiveAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
         Intake intake = new Intake(hardwareMap);
-        intake.setServoDirection(Intake.LEFT_SERVO_DIRECTION);
         hiveDetector = new HiveDetector(hardwareMap, telemetry);
         hardwareMap.get(Servo.class, "camera_servo").setPosition(0.66);
         hiveLight = hardwareMap.get(ServoImplEx.class, "test_light");
