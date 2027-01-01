@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 // mecanum drive + intake + shooter
 public class MecanumRobotDrive {
@@ -23,6 +24,7 @@ public class MecanumRobotDrive {
     // Most opmodes should not have to remember to set this. 312 is the free
     // speed of the drive motors; an opmode can still override it.
     private static final double DEFAULT_MAX_RPM = 312;
+    private static final double DRIVE_SCALE = 0.5;
     private double maxRPM = DEFAULT_MAX_RPM;
 
     // grab all the hardware
@@ -37,17 +39,17 @@ public class MecanumRobotDrive {
          shooterMotor.setPower(0);
          shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
      }
-     frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-     frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
-     backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-     backRightMotor.setDirection(DcMotor.Direction.FORWARD);
+
+     // Share the physical motor directions with autonomous.
+     frontLeftMotor.setDirection(Constants.drivetrainConfig.frontLeftDirection.get());
+     frontRightMotor.setDirection(Constants.drivetrainConfig.frontRightDirection.get());
+     backLeftMotor.setDirection(Constants.drivetrainConfig.backLeftDirection.get());
+     backRightMotor.setDirection(Constants.drivetrainConfig.backRightDirection.get());
 
      frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      frontRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      backRightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-     frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
      imu = hwMap.get(IMU.class, "imu");
 
@@ -65,26 +67,18 @@ public class MecanumRobotDrive {
     }
     // -1 to 1 for forward/strafe/rotate
     public void drive(double forward, double strafe, double rotate) {
+        // The largest absolute wheel mix is the sum of the absolute inputs.
+        double demand = Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate);
+        double scale = DRIVE_SCALE / Math.max(1.0, demand);
+        setWheelVelocities(forward * scale, strafe * scale, rotate * scale);
+    }
+
+    private void setWheelVelocities(double forward, double strafe, double rotate) {
         // combine the inputs for each wheel
         double frontLeftPower = forward + strafe + rotate;
         double backLeftPower = forward - strafe + rotate;
         double frontRightPower = forward - strafe - rotate;
         double backRightPower = forward + strafe - rotate;
-
-        double maxPower = 1;
-
-        maxPower = Math.max(maxPower, Math.abs(frontLeftPower));
-        maxPower = Math.max(maxPower, Math.abs(backLeftPower));
-        maxPower = Math.max(maxPower, Math.abs(frontRightPower));
-        maxPower = Math.max(maxPower, Math.abs(backRightPower));
-
-        // Double the divisor to halve all normalized wheel speeds.
-        maxPower *= 4.0;
-
-        frontLeftPower = frontLeftPower / maxPower;
-        backLeftPower = backLeftPower / maxPower;
-        frontRightPower = frontRightPower / maxPower;
-        backRightPower = backRightPower / maxPower;
 
         // power to rpm
         double frontLeftTargetRPM = frontLeftPower * maxRPM;
@@ -130,20 +124,37 @@ public class MecanumRobotDrive {
         maxRPM = rpm;
     }
 
-    // field relative drive; intake is controlled separately
-    public void driveFieldRelative(double forward, double strafe, double rotate) {
-        double theta = Math.atan2(forward, strafe);
-        double r = Math.hypot(strafe, forward);
-
-        theta = AngleUnit.normalizeRadians(theta -
-                imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
-
-        double newForward = r * Math.sin(theta);
-        double newStrafe = r * Math.cos(theta);
-
-        this.drive(newForward, newStrafe, rotate);
-
+    public void resetDriveYaw() {
+        imu.resetYaw();
     }
+
+    public double driveYawRadians() {
+        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+    }
+
+    public void driveFieldRelative(double forward, double strafe, double rotate, double driveYaw) {
+        double cos = Math.cos(driveYaw);
+        double sin = Math.sin(driveYaw);
+        double robotForward = forward * cos - strafe * sin;
+        double robotStrafe = strafe * cos + forward * sin;
+
+        // Compensate for the slower sideways speed measured during Pedro tuning.
+        double strafeGain = Constants.foresightConfig.maxAchievableForwardVelocity.get()
+                / Constants.foresightConfig.maxAchievableStrafeVelocity.get();
+
+        // Keep full spin in place, fading a full turn to 40% at full travel.
+        double magnitude = Math.hypot(forward, strafe);
+        double travel = Math.min(1.0, magnitude);
+        double turn = rotate / (1.0 + 1.5 * travel * Math.abs(rotate));
+
+        // Reserve the same wheel speed for turning at every heading. Keep the
+        // requested travel speed until the worst-case diagonal would exceed it.
+        double diagonalDemand = Math.hypot(1.0, strafeGain);
+        double availableTravel = 1.0 - Math.abs(turn) / diagonalDemand;
+        double scale = DRIVE_SCALE * (magnitude > availableTravel ? availableTravel / magnitude : 1.0);
+        setWheelVelocities(robotForward * scale, robotStrafe * strafeGain * scale, turn * DRIVE_SCALE);
+    }
+
     // wheel rpm
     public double frontLeftRPM() {
         return (frontLeftMotor.getVelocity() / ticksPerRevFL) * 60;
@@ -161,7 +172,7 @@ public class MecanumRobotDrive {
         return (backRightMotor.getVelocity() / ticksPerRevBR) * 60;
     }
 
-    // Stop all motors controlled by this wrapper.
+    // Stop the drivetrain, intake, and shooter.
     public void stopAll() {
         if (frontLeftMotor != null) frontLeftMotor.setVelocity(0);
         if (backLeftMotor != null) backLeftMotor.setVelocity(0);
