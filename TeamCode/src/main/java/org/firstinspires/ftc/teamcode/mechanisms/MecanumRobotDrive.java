@@ -5,18 +5,16 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-// mecanum drive + intake + shooter + camera servo
+// mecanum drive + intake + shooter
 public class MecanumRobotDrive {
 
     private DcMotorEx frontLeftMotor, backLeftMotor, frontRightMotor, backRightMotor;
     private Intake intake;
     private DcMotorEx shooterMotor;
-    private Servo cameraServo;
     private IMU imu;
     private double ticksPerRevFL;
     private double ticksPerRevFR;
@@ -41,7 +39,6 @@ public class MecanumRobotDrive {
          shooterMotor.setPower(0);
          shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
      }
-     cameraServo = hwMap.get(Servo.class, "camera_servo");
 
      backRightMotor.setDirection(DcMotor.Direction.REVERSE);
 
@@ -121,16 +118,6 @@ public class MecanumRobotDrive {
     // max motor speed
     public void setMaxRPM(double rpm) {
         maxRPM = rpm;
-    }
-
-    // keep in 0-1 or the sdk throws
-    public void setCameraServoPos(double pos) {
-        cameraServo.setPosition(Math.max(0.0, Math.min(1.0, pos)));
-    }
-
-    // camera servo position
-    public double cameraServoPos() {
-        return cameraServo.getPosition();
     }
 
     public void resetDriveYaw() {

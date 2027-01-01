@@ -13,7 +13,6 @@ public abstract class MecanumTeleOp extends OpMode {
     private static final double MAX_RPM = 312;
     private static final double SHOOTER_TEST_POWER = 0.50;
     private static final double SLOW_TURN_INPUT = 0.10;
-    private static final double SERVO_STEP = 0.04;
     private static final double TURN_TIMEOUT_SECONDS = 4.0;
     private static final double TURN_TOLERANCE_DEG = 3.0;
     // Inches from the inside walls to the odometry tracking point at INIT.
@@ -25,7 +24,6 @@ public abstract class MecanumTeleOp extends OpMode {
     private final MecanumRobotDrive drive = new MecanumRobotDrive();
     private final boolean fieldRelative;
     private GoBildaPinpointDriver pinpoint;
-    private double cameraServoPos = 0.5;
     private boolean intakeOn;
     private double nextTelemetryTime;
     private Turn turn = Turn.IDLE;
@@ -58,7 +56,6 @@ public abstract class MecanumTeleOp extends OpMode {
         }
 
         drive.setMaxRPM(MAX_RPM);
-        drive.setCameraServoPos(cameraServoPos);
     }
 
     @Override
@@ -148,14 +145,6 @@ public abstract class MecanumTeleOp extends OpMode {
             intakeOn = !intakeOn;
         }
 
-        if (gamepad1.dpadUpWasPressed()) {
-            cameraServoPos = Math.min(1.0, cameraServoPos + SERVO_STEP);
-        }
-        if (gamepad1.dpadDownWasPressed()) {
-            cameraServoPos = Math.max(0.0, cameraServoPos - SERVO_STEP);
-        }
-        drive.setCameraServoPos(cameraServoPos);
-
         double now = getRuntime();
         double yaw = fieldRelative ? drive.driveYawRadians() : 0;
         if (fieldRelative) {
@@ -209,7 +198,6 @@ public abstract class MecanumTeleOp extends OpMode {
             telemetry.addData("Odometry", "Pinpoint unavailable");
         }
         telemetry.addData("IntakeOn", intakeOn);
-        telemetry.addData("CameraServoPos", drive.cameraServoPos());
         telemetry.update();
     }
 }

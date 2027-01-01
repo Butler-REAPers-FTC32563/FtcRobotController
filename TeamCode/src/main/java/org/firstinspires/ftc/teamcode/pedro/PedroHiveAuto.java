@@ -12,7 +12,6 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.PwmControl;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -37,7 +36,6 @@ public class PedroHiveAuto extends LinearOpMode {
     public void runOpMode() {
         Intake intake = new Intake(hardwareMap);
         hiveDetector = new HiveDetector(hardwareMap, telemetry);
-        hardwareMap.get(Servo.class, "camera_servo").setPosition(0.66);
         hiveLight = hardwareMap.get(ServoImplEx.class, "test_light");
         hiveLight.setPwmRange(new PwmControl.PwmRange(500, 2500));
         hiveLight.setPosition(LIGHT_OFF);
