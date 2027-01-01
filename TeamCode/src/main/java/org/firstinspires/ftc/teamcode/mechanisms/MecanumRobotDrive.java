@@ -40,7 +40,11 @@ public class MecanumRobotDrive {
          shooterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
      }
 
-     backRightMotor.setDirection(DcMotor.Direction.REVERSE);
+     // Share the physical motor directions with autonomous.
+     frontLeftMotor.setDirection(Constants.drivetrainConfig.frontLeftDirection.get());
+     frontRightMotor.setDirection(Constants.drivetrainConfig.frontRightDirection.get());
+     backLeftMotor.setDirection(Constants.drivetrainConfig.backLeftDirection.get());
+     backRightMotor.setDirection(Constants.drivetrainConfig.backRightDirection.get());
 
      frontLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
      backLeftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
