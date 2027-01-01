@@ -2,10 +2,11 @@ package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -19,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-final class AprilTagCamera {
+final class AprilTagLimelight {
 
     private AprilTagProcessor aprilTagProcessor;
 
@@ -43,20 +44,21 @@ final class AprilTagCamera {
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
-        builder.setCamera(hwMap.get(WebcamName.class,"Webcam 1"));
+        builder.setCamera((CameraName) hwMap.get(Limelight3A.class,"limelight"));
         builder.setCameraResolution(new Size(640, 480));
+        builder.enableLiveView(false); // reduce latency
 
         builder.addProcessor(aprilTagProcessor);
 
         visionPortal = builder.build();
-        // It's Crucial to wait for the camera to be ready before trying to adjust settings.
+        // It's Crucial to wait for the limelight to be ready before trying to adjust settings.
 
         setManualExposere(6,248);
     }
         private void setManualExposere(int exposureMS, int gain) {
-            // Wait for the camera to be open and streaming.
+            // Wait for the Limelight to be open and streaming.
             if (visionPortal == null || visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
-                telemetry.addData("Camera", "Waiting...");
+                telemetry.addData("Limelight", "Waiting...");
                 // This loop will halt the init process until the camera is ready.
                 while (visionPortal != null && visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
                     try {
@@ -64,7 +66,7 @@ final class AprilTagCamera {
                     } catch (InterruptedException ignored) {
                     }
                 }
-                telemetry.addData("Camera", "Ready!");
+                telemetry.addData("Limelight", "Ready!");
             }
 
 

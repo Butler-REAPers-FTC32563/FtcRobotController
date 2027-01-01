@@ -4,12 +4,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.mechanisms.AprilTagLimelight;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
-    private final AprilTagCamera camera = new AprilTagCamera();
+    private final AprilTagLimelight limelight = new AprilTagLimelight();
     private final MecanumRobotDrive drive = new MecanumRobotDrive();
 
     // ------------------ PD controller -------------------
@@ -32,7 +33,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
 
     @Override
     public void init() {
-        camera.init(hardwareMap, telemetry);
+     limelight.init(hardwareMap, telemetry);
         drive.init(hardwareMap);
 
         telemetry.addLine("Initialized");
@@ -52,8 +53,8 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         rotate = gamepad1.right_stick_x;
 
         // --------------- get april tag info -----------------
-        camera.update();
-        AprilTagSingleDetection id20 = camera.getTagBySpecificID(20);
+        limelight.update();
+        AprilTagSingleDetection id20 = limelight.getTagBySpecificID(20);
 
         // ----------------- auto align rotation logic -----------------
 
@@ -114,7 +115,7 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
             if (gamepad1.left_trigger > 0.3 && id20.ftcPose != null) {
                 telemetry.addLine("AUTO ALIGN");
             }
-            camera.displayDetectionTelemetry(id20);
+            limelight.displayDetectionTelemetry(id20);
             telemetry.addData("Error", error);
         } else {
             telemetry.addLine("MANUAL Rotate Mode");
@@ -125,7 +126,6 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         telemetry.addData("Step Size","%.4f (B Button)", stepSizes[stepIndex]);
     }
     @Override
-    public void stop() {
-        camera.stop();
+    public void stop() {limelight.stop();
     }
 }
