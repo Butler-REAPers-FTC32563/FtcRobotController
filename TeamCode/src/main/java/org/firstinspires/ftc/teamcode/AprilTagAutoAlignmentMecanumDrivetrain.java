@@ -4,17 +4,18 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumRobotDrive;
 
 @TeleOp
 public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
-    private final AprilTagLimelight limelight = new AprilTagLimelight();
+    private HiveDetector hiveDetector;
     private final MecanumRobotDrive drive = new MecanumRobotDrive();
 
     // ------------------ PD controller -------------------
-    double kP = 0.0002;
+    double kP = 0.01; // 10 degrees of error commands 0.10 turn before drive scaling.
     double error = 0;
-    double lasterror = 0;
+    double lasterror = Double.NaN;
     double goalx = 0; // offset here
     double angletolerance = 0.4;
     double kD = 0.0001;
@@ -32,12 +33,14 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
     @Override
     public void init() {
         drive.init(hardwareMap);
-        limelight.init(hardwareMap, telemetry);
+        hiveDetector = new HiveDetector(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized");
     }
 
+    @Override
     public void start() {
+        hiveDetector.start();
         resetRuntime();
         curTime = getRuntime();
     }
@@ -51,8 +54,9 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
         rotate = gamepad1.right_stick_x;
 
         // --------------- get april tag info -----------------
-        double bearing = limelight.getBearingDegrees(20);
-        boolean autoAlign = gamepad1.left_trigger > 0.3 && Double.isFinite(bearing);
+        boolean requested = gamepad1.left_trigger > 0.3;
+        double bearing = hiveDetector.updateBearingDegrees(telemetry, requested);
+        boolean autoAlign = requested && Double.isFinite(bearing);
 
         // ----------------- auto align rotation logic -----------------
 
@@ -63,15 +67,15 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
             } else {
                 double pTerm = error * kP;
                 double dT = curTime - lastTime;
-                double dTerm = dT > 0 ? ((error - lasterror) / dT) * kD : 0;
+                double dTerm = dT > 0 && Double.isFinite(lasterror)
+                        ? ((error - lasterror) / dT) * kD : 0;
 
                 rotate = Range.clip(pTerm + dTerm, -0.4, 0.4);
-                lasterror = error;
-                lastTime = curTime;
             }
-        } else {
-            lasterror = 0;
+            lasterror = error;
             lastTime = curTime;
+        } else {
+            lasterror = Double.NaN;
         }
 
         // drive our Motors!
@@ -105,7 +109,8 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
             telemetry.addLine("AUTO ALIGN");
             telemetry.addData("Error", error);
         } else {
-            telemetry.addLine("MANUAL Rotate Mode");
+            telemetry.addLine(requested ? "No hive in view. Manual rotation."
+                    : "Manual rotation. Hold left trigger to track the hive.");
         }
         telemetry.addLine("______________________________");
         telemetry.addData("Tuning P", "%.4f (D-Pad L/R)", kP);
@@ -114,6 +119,9 @@ public class AprilTagAutoAlignmentMecanumDrivetrain extends OpMode {
     }
     @Override
     public void stop() {
-        limelight.stop();
+        drive.stopAll();
+        if (hiveDetector != null) {
+            hiveDetector.stop();
+        }
     }
 }

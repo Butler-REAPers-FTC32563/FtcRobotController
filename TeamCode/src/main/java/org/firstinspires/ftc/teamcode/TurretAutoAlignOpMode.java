@@ -3,11 +3,12 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.mechanisms.HiveDetector;
 import org.firstinspires.ftc.teamcode.mechanisms.TurretMechanism;
 
 @TeleOp
 public class TurretAutoAlignOpMode extends OpMode {
-    private final AprilTagLimelight limelight = new AprilTagLimelight();
+    private HiveDetector hiveDetector;
     private final TurretMechanism turret = new TurretMechanism();
 
     private final double[] stepSizes = {0.1, 0.01, 0.001, 0.0001, 0.00001};
@@ -16,20 +17,21 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void init() {
         turret.init(hardwareMap);
-        limelight.init(hardwareMap, telemetry);
+        hiveDetector = new HiveDetector(hardwareMap, telemetry);
 
         telemetry.addLine("Initialized all mechanisms");
     }
 
     @Override
     public void start() {
+        hiveDetector.start();
         turret.resetTimer();
     }
 
     @Override
     public void loop() {
         // vision logic
-        double bearing = limelight.getBearingDegrees(20);
+        double bearing = hiveDetector.updateBearingDegrees(telemetry, true);
         turret.update(bearing);
 
         if (gamepad1.backWasPressed()) {
@@ -53,7 +55,7 @@ public class TurretAutoAlignOpMode extends OpMode {
         }
 
         if (!Double.isFinite(bearing)) {
-            telemetry.addLine("No usable tag 20. Turret stopped.");
+            telemetry.addLine("No hive in view. Turret stopped.");
         }
         telemetry.addLine("-------------------------------");
         telemetry.addData("Tuning P", "%.5f (D-Pad L/R)", turret.getkP());
@@ -64,6 +66,8 @@ public class TurretAutoAlignOpMode extends OpMode {
     @Override
     public void stop() {
         turret.stop();
-        limelight.stop();
+        if (hiveDetector != null) {
+            hiveDetector.stop();
+        }
     }
 }

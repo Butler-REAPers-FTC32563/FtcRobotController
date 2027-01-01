@@ -16,6 +16,8 @@ import java.util.List;
 public final class HiveDetector {
     private static final int APRILTAG_PIPELINE = 2;
     private static final long MAX_TAG_RESULT_AGE_MS = 250;
+    // FTC SDK AprilTagGameDatabase.getBioBuzzCluster: horizontal offsets from cell center.
+    private static final double[] TAG_X_INCHES = {-6.5, -2.75, 2.75, 6.5};
 
     // field-measured: up reads <= 20 deg, down reads > 55 deg; split the difference
     private static final double CELL_UP_CUTOFF_DEGREES = 37.5;
@@ -53,13 +55,15 @@ public final class HiveDetector {
 
     private List<FiducialResult> targetTags = Collections.emptyList();
     private HiveCell targetHiveCell;
+    private double targetXDegrees = Double.NaN;
     // roll of a tag on the selected cell, used to tell whether the cell is up
     private double hiveRoll = Double.NaN;
     // tag the roll came from, -1 if the last frame had none
     private int hiveTagId = -1;
 
     public HiveDetector(HardwareMap hardwareMap, Telemetry telemetry) {
-        limelight3A = hardwareMap.get(Limelight3A.class, "limeLight");
+        Limelight3A device = hardwareMap.tryGet(Limelight3A.class, "limeLight");
+        limelight3A = device != null ? device : hardwareMap.get(Limelight3A.class, "limelight");
         if (!limelight3A.pipelineSwitch(APRILTAG_PIPELINE)) {
             telemetry.log().add("Limelight failed to switch to AprilTag pipeline %d", APRILTAG_PIPELINE);
             telemetry.update();
@@ -84,13 +88,22 @@ public final class HiveDetector {
     }
 
     public HiveCellState update(Telemetry telemetry, double afterTimestamp) {
-        updateAprilTagState(telemetry, afterTimestamp);
+        updateAprilTagState(telemetry, afterTimestamp, null);
         return classifyCell();
     }
 
+    /** Keep tracking the selected cell while visible. Return NaN if this frame has no hive. */
+    public double updateBearingDegrees(Telemetry telemetry, boolean tracking) {
+        updateAprilTagState(telemetry, Double.NEGATIVE_INFINITY, tracking ? targetHiveCell : null);
+        addAprilTagTelemetry(telemetry);
+        // Limelight TX is positive right. FTC bearing is positive left.
+        return -targetXDegrees;
+    }
+
     // reads this frame's tags and updates the selected hive cell
-    private void updateAprilTagState(Telemetry telemetry, double afterTimestamp) {
+    private void updateAprilTagState(Telemetry telemetry, double afterTimestamp, HiveCell preferred) {
         targetHiveCell = null;
+        targetXDegrees = Double.NaN;
         hiveTagId = -1;
         hiveRoll = Double.NaN;
         targetTags = Collections.emptyList();
@@ -124,7 +137,7 @@ public final class HiveDetector {
             telemetry.addData("Limelight", "no tags in view");
             return;
         }
-        updateHiveTarget(detections);
+        updateHiveTarget(detections, preferred);
     }
 
     public void addAprilTagTelemetry(Telemetry telemetry) {
@@ -133,6 +146,7 @@ public final class HiveDetector {
             return;
         }
         telemetry.addData("HiveTarget", targetHiveCell.label);
+        telemetry.addData("Hive center TX", "%.1f deg", targetXDegrees);
         telemetry.addData("HiveRoll", "%.1f deg (tag %d)", hiveRoll, hiveTagId);
         for (FiducialResult tag : targetTags) {
             String prefix = "Tag " + tag.getFiducialId() + " ";
@@ -145,7 +159,7 @@ public final class HiveDetector {
         }
     }
 
-    private void updateHiveTarget(List<FiducialResult> detections) {
+    private void updateHiveTarget(List<FiducialResult> detections, HiveCell preferred) {
         double closestDistanceSquared = Double.POSITIVE_INFINITY;
         for (HiveCell cell : HiveCell.values()) {
             List<FiducialResult> cellTags = findCellTags(cell, detections);
@@ -160,17 +174,21 @@ public final class HiveDetector {
             double centerY = first.getTargetYDegrees();
             if (cellTags.size() > 1) {
                 FiducialResult last = cellTags.get(cellTags.size() - 1);
-                double centerId = (cell.tagIds[0] + cell.tagIds[cell.tagIds.length - 1]) / 2.0;
-                double fraction = (centerId - first.getFiducialId())
-                        / (last.getFiducialId() - first.getFiducialId());
+                double left = TAG_X_INCHES[first.getFiducialId() - cell.tagIds[0]];
+                double right = TAG_X_INCHES[last.getFiducialId() - cell.tagIds[0]];
+                double fraction = -left / (right - left);
                 centerX += fraction * (last.getTargetXDegrees() - centerX);
                 centerY += fraction * (last.getTargetYDegrees() - centerY);
             }
             double distanceSquared = centerX * centerX + centerY * centerY;
-            if (distanceSquared < closestDistanceSquared) {
+            if (cell == preferred || distanceSquared < closestDistanceSquared) {
                 closestDistanceSquared = distanceSquared;
                 targetHiveCell = cell;
+                targetXDegrees = centerX;
                 targetTags = cellTags;
+                if (cell == preferred) {
+                    break;
+                }
             }
         }
 
